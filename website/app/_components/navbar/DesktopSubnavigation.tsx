@@ -3,7 +3,8 @@ import { NavbarSubpages } from './Navbar';
 import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { isSubPath } from '@/lib/utils/path';
-import { Route } from 'next';
+import { AppPath, localizePath } from '@/lib/i18n/config';
+import { useLocale } from '@/lib/i18n/I18nProvider';
 
 export function DesktopSubnavigation({
   subnavigation,
@@ -14,8 +15,9 @@ export function DesktopSubnavigation({
   subnavigation: NavbarSubpages | null;
   isOpen: boolean;
   setOpen: (open: boolean) => void;
-  pathName: Route;
+  pathName: AppPath;
 }) {
+  const lang = useLocale();
   const [activeSubpageDescription, setActiveSubpageDescription] = useState<string | null>(null);
   const theme = useTheme();
 
@@ -65,7 +67,7 @@ export function DesktopSubnavigation({
                 setOpen(false);
               }}
               component={Link}
-              href={subpage.path}
+              href={localizePath(lang, subpage.path)}
               color={isSubPath(pathName, subpage.path) ? 'primary' : 'neutral'}
             >
               {subpage.label}

@@ -2,10 +2,18 @@
 import { Breadcrumbs, Card, Typography } from '@mui/joy';
 import { StyledLink } from './StyledLink';
 import { usePathname } from 'next/navigation';
-import { Route } from 'next';
+import { AppPath, stripLocale } from '@/lib/i18n/config';
+import { useDictionary } from '@/lib/i18n/I18nProvider';
 
-export function NavBreadcrumbs({ startingPath, currentPageTitle }: { startingPath: Route; currentPageTitle: string }) {
-  const pathname = usePathname();
+export function NavBreadcrumbs({
+  startingPath,
+  currentPageTitle,
+}: {
+  startingPath: AppPath;
+  currentPageTitle: string;
+}) {
+  const dict = useDictionary();
+  const pathname = stripLocale(usePathname());
   const paths = pathname
     .split('/')
     .filter((path) => path)
@@ -18,13 +26,15 @@ export function NavBreadcrumbs({ startingPath, currentPageTitle }: { startingPat
     <Card variant="soft" size="sm" sx={{ py: 0.5 }}>
       <Breadcrumbs aria-label="breadcrumb" size="sm">
         {visiblePaths.map((path, index) => {
-          const label = path
-            .split('-')
-            .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
-            .join(' ');
+          const label =
+            dict.breadcrumbs[path] ??
+            path
+              .split('-')
+              .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
+              .join(' ');
           const href = '/' + paths.slice(0, startingPathIndex + index + 1).join('/');
           return (
-            <StyledLink key={label} path={href as Route}>
+            <StyledLink key={label} path={href as AppPath}>
               {label}
             </StyledLink>
           );

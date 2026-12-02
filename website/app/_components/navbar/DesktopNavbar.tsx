@@ -1,26 +1,30 @@
-import { ButtonGroup, Button } from '@mui/joy';
+import { ButtonGroup, Button, Stack } from '@mui/joy';
 import Link from 'next/link';
-import { NavbarSubpages } from './Navbar';
+import { NavbarElement, NavbarSubpages } from './Navbar';
 import { ChevronDown } from 'lucide-react';
 import Image from 'next/image';
 import { isSubPath } from '@/lib/utils/path';
-import { NAVBAR_ELEMENTS } from '@/lib/navbarElements';
-import { Route } from 'next';
+import { AppPath } from '@/lib/i18n/config';
+import { useDictionary } from '@/lib/i18n/I18nProvider';
 import { LinkButton } from '../LinkButton';
+import { LanguageSwitcher } from './LanguageSwitcher';
 
 export function DesktopNavbar({
+  elements,
   pathName,
   activeSubnavigation,
   setActiveSubnavigation,
   isSubnavigationOpen,
   setIsSubnavigationOpen,
 }: {
-  pathName: Route;
+  elements: NavbarElement[];
+  pathName: AppPath;
   activeSubnavigation: NavbarSubpages | null;
   setActiveSubnavigation: (subnavigation: NavbarSubpages | null) => void;
   isSubnavigationOpen: boolean;
   setIsSubnavigationOpen: (isOpen: boolean) => void;
 }) {
+  const dict = useDictionary();
   const toggleSubnavigation = (subnavigation: NavbarSubpages) => {
     if (subnavigation.label === activeSubnavigation?.label && isSubnavigationOpen) {
       setIsSubnavigationOpen(false);
@@ -33,7 +37,7 @@ export function DesktopNavbar({
   return (
     <>
       <ButtonGroup variant="plain" spacing={0.1} size="lg">
-        {NAVBAR_ELEMENTS.map((page) =>
+        {elements.map((page) =>
           'subpages' in page ? (
             <Button
               key={page.label}
@@ -69,12 +73,23 @@ export function DesktopNavbar({
           )
         )}
       </ButtonGroup>
-      <Link
-        href="https://www.w3.org/"
-        style={{ transform: 'translateY(9px)', width: '250px', display: 'flex', justifyContent: 'flex-end' }}
+      <Stack
+        direction="row"
+        alignItems="center"
+        justifyContent="flex-end"
+        gap={1.5}
+        sx={{ width: '250px', alignSelf: 'center' }}
       >
-        <Image src="https://www.w3.org/assets/logos/w3c-2025/svg/w3c.svg" alt="W3C Logo" width={36} height={36} />
-      </Link>
+        <LanguageSwitcher />
+        <Link href="https://www.w3.org/" style={{ display: 'flex' }}>
+          <Image
+            src="https://www.w3.org/assets/logos/w3c-2025/svg/w3c.svg"
+            alt={dict.nav.w3cLogoAlt}
+            width={36}
+            height={36}
+          />
+        </Link>
+      </Stack>
     </>
   );
 }

@@ -1,5 +1,5 @@
 import { LogIn, FileText, Mail, Users, UserCog, CalendarDays } from 'lucide-react';
-import { Route } from 'next';
+import { AppPath } from './i18n/config';
 
 export const CARD_LINKS = [
   {
@@ -30,13 +30,13 @@ export const CARD_LINKS = [
     icon: <UserCog />,
     label: 'Task Forces',
     description: 'Focused sub-groups for specific standardization areas',
-    path: '/participate/working-group/task-forces' as Route,
+    path: '/participate/working-group/task-forces' as AppPath,
   },
   {
     icon: <CalendarDays />,
     label: 'Events',
     description: 'In-person gatherings, testfests, and global conferences',
-    path: '/participate/working-group/events' as Route,
+    path: '/participate/working-group/events' as AppPath,
   },
 ];
 export const TIMEZONES = [

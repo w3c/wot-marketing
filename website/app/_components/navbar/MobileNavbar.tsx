@@ -12,14 +12,15 @@ import {
 } from '@mui/joy';
 import { ChevronDown, Menu, X } from 'lucide-react';
 import { useState, useEffect, useCallback } from 'react';
-import { NavbarSubpages } from './Navbar';
+import { NavbarElement, NavbarSubpages } from './Navbar';
 import { NavigationDrawerFooter } from './NavigationDrawerFooter';
 import Link from 'next/link';
-import { NAVBAR_ELEMENTS } from '@/lib/navbarElements';
-import { Route } from 'next';
 import { isSubPath } from '@/lib/utils/path';
+import { AppPath, localizePath } from '@/lib/i18n/config';
+import { useDictionary, useLocale } from '@/lib/i18n/I18nProvider';
 
-export function MobileNavbar({ currentPage }: { currentPage: Route }) {
+export function MobileNavbar({ elements, currentPage }: { elements: NavbarElement[]; currentPage: AppPath }) {
+  const dict = useDictionary();
   const [open, setOpen] = useState(false);
   const [activeSubnavigation, setActiveSubnavigation] = useState<NavbarSubpages | null>(null);
   const theme = useTheme();
@@ -40,7 +41,7 @@ export function MobileNavbar({ currentPage }: { currentPage: Route }) {
 
   return (
     <>
-      <IconButton aria-label="Menu" variant="plain" onClick={() => setOpen(true)}>
+      <IconButton aria-label={dict.nav.menu} variant="plain" onClick={() => setOpen(true)}>
         <Menu />
       </IconButton>
       <Drawer
@@ -62,7 +63,7 @@ export function MobileNavbar({ currentPage }: { currentPage: Route }) {
         >
           <Stack gap={4}>
             <Stack direction="row" justifyContent="space-between" alignItems="center">
-              <Typography level="h3">Navigation</Typography>
+              <Typography level="h3">{dict.nav.title}</Typography>
               <IconButton
                 onClick={() => {
                   setOpen(false);
@@ -73,7 +74,7 @@ export function MobileNavbar({ currentPage }: { currentPage: Route }) {
               </IconButton>
             </Stack>
             <Stack gap={0.5}>
-              {NAVBAR_ELEMENTS.map((page) =>
+              {elements.map((page) =>
                 'subpages' in page ? (
                   <AccordionGroup key={page.label}>
                     <Accordion expanded={activeSubnavigation?.label === page.label} sx={{ p: 0 }}>
@@ -153,14 +154,15 @@ function NavigationButton({
   endDecorator,
 }: {
   label: string;
-  path?: Route;
+  path?: AppPath;
   color: 'primary' | 'neutral';
   onClick: () => void;
   endDecorator?: React.ReactNode;
 }) {
+  const lang = useLocale();
   return (
     <Button
-      href={path}
+      href={path && localizePath(lang, path)}
       size="lg"
       fullWidth
       sx={{ justifyContent: 'flex-start' }}

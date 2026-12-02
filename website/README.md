@@ -38,18 +38,35 @@ Deploy to a Node.js host that can run the Next.js server. GitHub Pages cannot se
 ```
 website/
 ├── app/                    # Next.js App Router - pages, layouts and components
-│   ├── theme/             # Joy UI theme configuration and registry
+│   ├── _theme/             # Joy UI theme configuration and registry
 │   │   ├── theme.ts        # Brand color palette customization
 │   │   └── ThemeRegistry.tsx  # Emotion cache + CssVarsProvider setup
-│   ├── layout.tsx          # Root layout (navbar, footer, theme)
-│   ├── page.tsx            # Home page
-│   ├── error.tsx           # Global error boundary
-│   └── not-found.tsx       # Custom 404 page
+│   └── [lang]/             # All routes, prefixed with the locale (/en, /de, /zh, /ru)
+│       ├── layout.tsx      # Root layout (navbar, footer, theme, dictionary provider)
+│       ├── page.tsx        # Home page
+│       ├── error.tsx       # Global error boundary
+│       └── not-found.tsx   # Custom 404 page
 ├── lib/                    # Data sets, utilities, and generated content
+│   └── i18n/               # Locales, dictionaries and translation helpers
 ├── public/                 # Static assets
+├── proxy.ts                # Redirects URLs without a locale to the visitor's language
 └── next.config.ts          # Next.js configuration (redirects, basePath, typed routes)
 
 ```
+
+---
+
+## Internationalization
+
+The site uses the native Next.js approach: every route lives under `app/[lang]`, and `proxy.ts` redirects URLs without a locale prefix (e.g. `/videos`) to the language chosen in the language switcher (cookie) or the best match of the browser's `Accept-Language` header.
+
+- **Locales** are listed in `lib/i18n/config.ts`.
+- **Dictionaries** are in `lib/i18n/dictionaries/`. `en.ts` is the source of truth; TypeScript reports keys missing in other languages.
+- **Server components** load texts with `getI18n(params)`, **client components** with the `useDictionary()` and `useLocale()` hooks.
+- **Data in `lib/*.ts`** (task forces, community groups, use cases, ...) stays in English. Its translations are optional entries in the dictionaries, keyed by the English name or id, so new entries are shown in English until translated.
+- **Internal links** use paths without a locale (`AppPath`); `LinkButton`, `StyledLink` and `localizePath()` add the current locale.
+
+To add a language: add it to `LOCALES` and `LOCALE_NAMES`, create its dictionary, and register it in `lib/i18n/dictionaries.ts`.
 
 ---
 

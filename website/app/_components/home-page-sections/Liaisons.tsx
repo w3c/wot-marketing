@@ -2,15 +2,13 @@ import { LIAISONS } from '@/lib/liaisons';
 import { Box, Stack, Typography } from '@mui/joy';
 import { PageSection } from '../PageSection';
 import { LinkButton } from '../LinkButton';
+import type { Dictionary } from '@/lib/i18n/dictionaries';
 
-export function Liaisons() {
+export function Liaisons({ dict }: { dict: Dictionary }) {
   return (
-    <PageSection title="Liaisons">
+    <PageSection title={dict.home.liaisons.title}>
       <Stack gap={4}>
-        <Typography>
-          Liaisons systematically coordinate efforts between the core WoT group and external bodies governing specific
-          protocols, semantics, or domains
-        </Typography>
+        <Typography>{dict.home.liaisons.text}</Typography>
         <Box
           sx={{
             display: 'grid',

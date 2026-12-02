@@ -1,7 +1,7 @@
 import { Stack, Typography, Box } from '@mui/joy';
 import { PropsWithChildren, ReactNode } from 'react';
 import { NavBreadcrumbs } from './NavBreadcrumbs';
-import { Route } from 'next';
+import { AppPath } from '@/lib/i18n/config';
 
 export function PageLayout({
   title,
@@ -13,7 +13,7 @@ export function PageLayout({
   title: string;
   subtitle: ReactNode;
   banner?: ReactNode;
-  breadcrumbs?: { startingPath: Route };
+  breadcrumbs?: { startingPath: AppPath };
 }>) {
   return (
     <Stack alignItems="center" p={{ xs: 2, md: 4 }}>

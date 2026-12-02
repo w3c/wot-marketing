@@ -8,8 +8,10 @@ import { Stack } from '@mui/joy';
 import { SxProps } from '@mui/joy/styles/types';
 import { useEffect } from 'react';
 import { PageSection } from '../PageSection';
+import { useDictionary } from '@/lib/i18n/I18nProvider';
 
 export function MastodonFeed({ sx }: { sx?: SxProps }) {
+  const t = useDictionary().home.mastodon;
   // The feed is on multiple pages and on navigation the script has to be reloaded
   useEffect(() => {
     const scriptId = 'emfed-loader';
@@ -41,7 +43,7 @@ export function MastodonFeed({ sx }: { sx?: SxProps }) {
         title={
           <Stack direction="row" alignItems="center" gap={1}>
             <Image width={24} height={24} alt="Mastodon" src={mastodonIcon} />
-            Latest on Mastodon
+            {t.title}
           </Stack>
         }
       >
@@ -59,7 +61,7 @@ export function MastodonFeed({ sx }: { sx?: SxProps }) {
           }}
         >
           <a className="mastodon-feed" href="https://w3c.social/@wot" data-toot-limit="20">
-            WoT in Mastodon
+            {t.linkText}
           </a>
         </div>
       </PageSection>

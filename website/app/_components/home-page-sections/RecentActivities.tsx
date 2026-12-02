@@ -3,10 +3,14 @@ import { EVENTS } from '@/lib/events';
 import { Typography, Stack, Chip, Box } from '@mui/joy';
 import { PageSection } from '../PageSection';
 import { LinkButton } from '../LinkButton';
+import type { Locale } from '@/lib/i18n/config';
+import { localizeDate } from '@/lib/i18n/dates';
+import type { Dictionary } from '@/lib/i18n/dictionaries';
 
-export function RecentActivities() {
+export function RecentActivities({ dict, lang }: { dict: Dictionary; lang: Locale }) {
+  const t = dict.home.recent;
   return (
-    <PageSection title="Recent Activities">
+    <PageSection title={t.title}>
       <Box
         sx={{
           display: 'grid',
@@ -15,7 +19,7 @@ export function RecentActivities() {
         }}
       >
         <Typography level="title-lg" sx={{ gridColumn: { md: '1' }, gridRow: { md: '1' } }}>
-          Latest Articles
+          {t.latestArticles}
         </Typography>
         {ARTICLES.slice(0, 3).map((article, index) => (
           <LinkButton
@@ -25,7 +29,7 @@ export function RecentActivities() {
           >
             <Stack sx={{ width: '100%', gap: 4, alignItems: 'flex-start', py: 2, px: 1 }}>
               <Typography level="title-lg">{article.title}</Typography>
-              <Typography level="body-sm">{`${article.publisher} | ${article.type} | ${article.date}`}</Typography>
+              <Typography level="body-sm">{`${article.publisher} | ${dict.articles.types[article.type] ?? article.type} | ${localizeDate(article.date, lang)}`}</Typography>
             </Stack>
           </LinkButton>
         ))}
@@ -39,11 +43,11 @@ export function RecentActivities() {
             minHeight: '0',
           }}
         >
-          See All
+          {dict.common.seeAll}
         </LinkButton>
 
         <Typography level="title-lg" sx={{ gridColumn: { md: '2' }, gridRow: { md: '1' }, mt: { xs: 4, md: 0 } }}>
-          Latest Events
+          {t.latestEvents}
         </Typography>
         {EVENTS.slice(0, 3).map((event, index) => (
           <LinkButton
@@ -56,11 +60,11 @@ export function RecentActivities() {
                 <Typography level="title-lg">{event.name}</Typography>
                 {new Date(event.date) > new Date() && (
                   <Chip color="primary" variant="soft">
-                    Upcoming
+                    {t.upcoming}
                   </Chip>
                 )}
               </Stack>
-              <Typography level="body-sm">{`${event.date_display}`}</Typography>
+              <Typography level="body-sm">{localizeDate(event.date_display, lang)}</Typography>
             </Stack>
           </LinkButton>
         ))}
@@ -74,7 +78,7 @@ export function RecentActivities() {
             minHeight: '0',
           }}
         >
-          See All
+          {dict.common.seeAll}
         </LinkButton>
       </Box>
     </PageSection>

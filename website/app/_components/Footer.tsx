@@ -1,8 +1,11 @@
 'use client';
 
-import { Card, Link, Stack, Tooltip, Typography } from '@mui/joy';
+import { Card, Link, Tooltip, Typography } from '@mui/joy';
+import { useDictionary } from '@/lib/i18n/I18nProvider';
+import { rich } from '@/lib/i18n/rich';
 
 export function Footer() {
+  const { footer } = useDictionary();
   return (
     <Card
       sx={{
@@ -13,20 +16,29 @@ export function Footer() {
         mt: 6,
       }}
     >
-      <Typography level="title-sm">Copyright © 2026 World Wide Web Consortium</Typography>
-      <Stack direction="row" gap={0.5}>
-        <Tooltip title="World Wide Web Consortium" variant="plain" size="lg">
-          <Typography level="title-sm" sx={{ display: 'inline', cursor: 'help', textDecoration: 'underline dotted' }}>
-            W3C®
-          </Typography>
-        </Tooltip>
-        <Typography level="title-sm">liability, trademark and permissive license rules apply</Typography>
-      </Stack>
+      <Typography level="title-sm">{footer.copyright}</Typography>
+      <Typography level="title-sm" textAlign="center">
+        {rich(footer.rules, {
+          w3c: (chunk) => (
+            <Tooltip title={footer.w3cName} variant="plain" size="lg">
+              <Typography
+                level="title-sm"
+                sx={{ display: 'inline', cursor: 'help', textDecoration: 'underline dotted' }}
+              >
+                {chunk}
+              </Typography>
+            </Tooltip>
+          ),
+        })}
+      </Typography>
       <Typography level="body-xs" textColor="text.tertiary" sx={{ mt: 0.5 }}>
-        Hosted on{' '}
-        <Link href="https://www.netlify.com/" color="neutral">
-          Netlify
-        </Link>
+        {rich(footer.hostedOn, {
+          a: (chunk) => (
+            <Link href="https://www.netlify.com/" color="neutral">
+              {chunk}
+            </Link>
+          ),
+        })}
       </Typography>
     </Card>
   );
