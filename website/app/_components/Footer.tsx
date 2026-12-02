@@ -1,6 +1,6 @@
 'use client';
 
-import { Card, Stack, Tooltip, Typography } from '@mui/joy';
+import { Card, Link, Stack, Tooltip, Typography } from '@mui/joy';
 
 export function Footer() {
   return (
@@ -22,6 +22,12 @@ export function Footer() {
         </Tooltip>
         <Typography level="title-sm">liability, trademark and permissive license rules apply</Typography>
       </Stack>
+      <Typography level="body-xs" textColor="text.tertiary" sx={{ mt: 0.5 }}>
+        Hosted on{' '}
+        <Link href="https://www.netlify.com/" color="neutral">
+          Netlify
+        </Link>
+      </Typography>
     </Card>
   );
 }
