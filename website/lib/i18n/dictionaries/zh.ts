@@ -341,7 +341,7 @@ const zh: Dictionary = {
       tdExplainer: {
         title: 'Thing Description 1.1 说明文档',
         description:
-          '了解 WoT 的基石——Thing Description（TD，物描述）。这份说明文档将带您了解 TD 如何以机器可读的格式描述联网设备的能力、接口和元数据。',
+          '了解 WoT 的基石：Thing Description（TD，物描述）。这份说明文档将带您了解 TD 如何以机器可读的格式描述联网设备的能力、接口和元数据。',
         cta: '阅读说明文档 »',
       },
       discoveryExplainer: {
