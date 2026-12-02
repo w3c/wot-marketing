@@ -40,12 +40,21 @@ npm ci
 
 ### Environment variables
 
-The `dev-tools` script requires API tokens, loaded from a `.env` file at the repository root:
+The `dev-tools` and `research-papers` scripts require environment variables, loaded from a `.env` file at the repository root:
 
-| Variable       | Used by     | Purpose                   |
-| -------------- | ----------- | ------------------------- |
-| `GH_TOKEN`     | `dev-tools` | GitHub API authentication |
-| `GITLAB_TOKEN` | `dev-tools` | GitLab API authentication |
+| Variable          | Used by           | Purpose                                                                                                               |
+| ----------------- | ----------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `GH_TOKEN`        | `dev-tools`       | GitHub API authentication                                                                                             |
+| `GITLAB_TOKEN`    | `dev-tools`       | GitLab API authentication                                                                                             |
+| `CROSSREF_MAILTO` | `research-papers` | Contact email sent in the Crossref `User-Agent` header (grants access to the [polite pool](https://api.crossref.org)) |
+
+Example `.env`:
+
+```bash
+GH_TOKEN=<your-github-token>
+GITLAB_TOKEN=<your-gitlab-token>
+CROSSREF_MAILTO=<your-email>
+```
 
 The `member-organizations` script uses the public W3C API and needs no tokens.
 

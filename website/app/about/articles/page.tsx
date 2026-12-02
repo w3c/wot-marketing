@@ -6,6 +6,16 @@ import { ExternalLink } from 'lucide-react';
 import RESEARCH_PAPERS from '@/lib/generated/researchPapers.json';
 import { Alert, Link, Stack } from '@mui/joy';
 
+function formatPartialDate(date: string): string {
+  const [year, month, day] = date.split('-').map(Number);
+  return new Date(Date.UTC(year, (month ?? 1) - 1, day ?? 1)).toLocaleDateString('en-GB', {
+    year: 'numeric',
+    month: month ? 'long' : undefined,
+    day: day ? 'numeric' : undefined,
+    timeZone: 'UTC',
+  });
+}
+
 export default function Articles() {
   return (
     <PageLayout
@@ -71,20 +81,21 @@ export default function Articles() {
               { label: 'Date', sx: { width: '140px' } },
               { label: 'Link', sx: { width: '50px' } },
             ]}
-            rows={RESEARCH_PAPERS.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()).map(
-              (paper) => ({
+            // Partial ISO dates sort correctly as strings; less precise dates follow more precise ones within the same period
+            rows={[...RESEARCH_PAPERS]
+              .sort((a, b) => b.date.localeCompare(a.date))
+              .map((paper) => ({
                 cells: [
                   paper.title,
                   paper.authors.join(', '),
                   paper.type,
                   paper.publisher,
-                  new Date(paper.date).toLocaleDateString('en-GB', { year: 'numeric', month: 'long', day: 'numeric' }),
+                  formatPartialDate(paper.date),
                   <Link href={paper.link} key={paper.link} sx={{ display: 'flex', justifyContent: 'center' }}>
                     <ExternalLink size={17} />
                   </Link>,
                 ],
-              })
-            )}
+              }))}
             // Remove the authors column on small screens to save space, as it is less important than the other columns and often contains
             sx={{
               '& th:nth-child(2), & th:nth-child(3), & td:nth-child(2), & td:nth-child(3)': {

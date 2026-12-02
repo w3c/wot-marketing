@@ -1,3 +1,4 @@
+import { config } from 'dotenv';
 import { dirname, resolve } from 'path';
 import { fileURLToPath } from 'url';
 import { RESEARCH_PAPERS } from './researchPapersInput.ts';
@@ -5,11 +6,17 @@ import { mkdirSync, writeFileSync } from 'fs';
 import { CrossrefDate, ResearchPaperFetchOutput } from './types.ts';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
+config({ path: resolve(__dirname, '../../.env') });
+
+const crossrefMailto = process.env.CROSSREF_MAILTO;
+if (!crossrefMailto) {
+  throw new Error('CROSSREF_MAILTO is not defined');
+}
 
 // Crossref asks callers to identify themselves; this also grants access to the
 // faster "polite" pool and reduces the chance of throttled/empty responses.
 const HEADERS = {
-  'User-Agent': 'wot-marketing/1.0 (https://github.com/w3c/wot-marketing; mailto:bobur.khayitov@siemens.com)',
+  'User-Agent': `wot-marketing/1.0 (https://github.com/w3c/wot-marketing; mailto:${crossrefMailto})`,
 };
 
 (async () => {
@@ -56,7 +63,7 @@ async function fetchWork(doi: string, retries = 3): Promise<ResearchPaperFetchOu
             return a.sequence === 'first' ? -1 : 1;
           })
           .map((author: any) => author.given + ' ' + author.family),
-        date: crossrefDateToLocaleString(message.published),
+        date: crossrefDateToPartialIsoDate(message.published),
         link: message.URL,
         publisher: message.publisher,
         title: message.title.join('. '),
@@ -71,15 +78,15 @@ async function fetchWork(doi: string, retries = 3): Promise<ResearchPaperFetchOu
   throw new Error('Could not fetch: ' + doi);
 }
 
-export function crossrefDateToLocaleString(date?: CrossrefDate): string {
+// Returns 'YYYY', 'YYYY-MM' or 'YYYY-MM-DD' depending on the precision Crossref provides.
+export function crossrefDateToPartialIsoDate(date?: CrossrefDate): string {
+  console.log('Date', date);
   const parts = date?.['date-parts']?.[0];
 
   if (!parts?.[0]) throw new Error('Could not extract publish date');
 
-  const [year, month = 1, day = 1] = parts;
-
-  const dateObj = new Date(Date.UTC(year, month - 1, day));
-  return dateObj.toISOString();
+  const [year, ...rest] = parts;
+  return [String(year).padStart(4, '0'), ...rest.slice(0, 2).map((part) => String(part).padStart(2, '0'))].join('-');
 }
 
 function sleep(ms: number) {
