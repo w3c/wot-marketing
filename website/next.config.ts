@@ -1,5 +1,5 @@
 import type { NextConfig } from 'next';
-import path from "path"
+import path from 'path';
 import { REDIRECTS } from './lib/redirects';
 
 const nextConfig: NextConfig = {
@@ -11,9 +11,9 @@ const nextConfig: NextConfig = {
     unoptimized: true,
   },
   typedRoutes: true,
-  turbopack:{
-    root: path.join(__dirname)
-  }
+  turbopack: {
+    root: path.join(__dirname),
+  },
 };
 
 export default nextConfig;
