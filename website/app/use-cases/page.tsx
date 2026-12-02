@@ -3,7 +3,7 @@
 import { PageLayout } from '../_components/PageLayout';
 import { Card, CardContent, Typography, Stack, Box, Alert, AccordionGroup } from '@mui/joy';
 import { HardHat } from 'lucide-react';
-import { RESOURCES, DOMAINS, TECH_TRENDS, TESTIMONIALS, Domain } from '@/lib/useCases';
+import { RESOURCES, DOMAINS, TECH_TRENDS, TESTIMONIALS, Domain, Testimonial } from '@/lib/useCases';
 import { LinkCard } from '../_components/LinkCard';
 import { PageSection } from '../_components/PageSection';
 import { TestimonialItem } from '../_components/TestimonialItem';
@@ -102,7 +102,7 @@ export default function UseCasesPage() {
           <Stack gap={2}>
             <Typography level="h4">W3C Members</Typography>
             <AccordionGroup disableDivider>
-              {TESTIMONIALS.slice(0, 8).map((testimonial) => (
+              {sortedTestimonials('member').map((testimonial) => (
                 <TestimonialItem key={testimonial.id} testimonial={testimonial} />
               ))}
             </AccordionGroup>
@@ -111,7 +111,7 @@ export default function UseCasesPage() {
           <Stack gap={2}>
             <Typography level="h4">Liaison Partners</Typography>
             <AccordionGroup disableDivider>
-              {TESTIMONIALS.slice(8).map((testimonial) => (
+              {sortedTestimonials('liaison').map((testimonial) => (
                 <TestimonialItem key={testimonial.id} testimonial={testimonial} />
               ))}
             </AccordionGroup>
@@ -120,6 +120,10 @@ export default function UseCasesPage() {
       </PageSection>
     </PageLayout>
   );
+}
+
+function sortedTestimonials(group: Testimonial['group']) {
+  return TESTIMONIALS.filter((t) => t.group === group).sort((a, b) => a.name.localeCompare(b.name));
 }
 
 function DomainCard({ domain }: { domain: Domain }) {
