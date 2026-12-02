@@ -2,6 +2,16 @@ import { Link } from '@mui/joy';
 
 export const history = [
   {
+    date: 'September 2026',
+    event: 'New Working Group Charter',
+    description: (
+      <>
+        A new <Link href="https://www.w3.org/2026/09/wot-wg-2026.html">Working Group Charter</Link> starts, targeting
+        Thing Description 2.0 and introducing the WoT Binding Registry.
+      </>
+    ),
+  },
+  {
     date: 'April 2026',
     event: 'Conclusion of the Interest Group',
     description: (
