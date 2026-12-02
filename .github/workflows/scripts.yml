@@ -5,6 +5,9 @@ on:
     - cron: '0 0 * * 0'
   workflow_dispatch:
 
+concurrency:
+  group: weekly-script-updates
+
 jobs:
   run-weekly-updates:
     runs-on: ubuntu-latest
@@ -65,23 +68,42 @@ jobs:
           git commit -m "Automated: Weekly Script Updates (lastUpdated only)"
           git push origin HEAD:main
 
-      - name: Create Pull Request if Diff Exists
+      - name: Create or Update Pull Request if Diff Exists
         if: steps.check_diff.outputs.has_diff == 'true' && steps.check_diff.outputs.only_last_updated != 'true'
         env:
           GH_TOKEN: ${{ secrets.GH_TOKEN }}
         run: |
-          BRANCH_NAME="chore/weekly-updates-${{ github.run_id }}"
+          BRANCH_NAME=$(gh pr list --base main --state open --limit 100 \
+            --json headRefName,isCrossRepository \
+            --jq '[.[] | select(.isCrossRepository == false and (.headRefName | test("^chore/weekly-updates-[0-9]+$")))][0].headRefName // empty')
 
           git config --global user.name 'github-actions[bot]'
           git config --global user.email 'github-actions[bot]@users.noreply.github.com'
 
-          git checkout -b $BRANCH_NAME
           git add .
           git commit -m "Automated: Weekly Script Updates"
-          git push -u origin $BRANCH_NAME
+
+          if [ -n "$BRANCH_NAME" ]; then
+            GENERATED_COMMIT=$(git rev-parse HEAD)
+            git fetch --no-tags origin "refs/heads/$BRANCH_NAME"
+            git switch --detach FETCH_HEAD
+            git restore --source="$GENERATED_COMMIT" --staged --worktree -- \
+              website/lib/generated/devToolsOutput.json \
+              website/lib/generated/memberOrganizationsOutput.json
+
+            if ! git diff --cached --quiet; then
+              git commit -m "Automated: Weekly Script Updates"
+              git push origin "HEAD:refs/heads/$BRANCH_NAME"
+            fi
+            exit 0
+          fi
+
+          BRANCH_NAME="chore/weekly-updates-${GITHUB_RUN_ID}"
+          git push origin "HEAD:refs/heads/$BRANCH_NAME"
 
           gh pr create \
             --title "Automated: Weekly Script Updates" \
             --body "The weekly GitHub workflow has detected updates from dev-tools and member-organizations scripts. Review and approve these changes." \
             --label "automated" \
+            --head "$BRANCH_NAME" \
             --base main
