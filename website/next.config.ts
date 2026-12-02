@@ -1,9 +1,12 @@
 import type { NextConfig } from 'next';
 import path from "path"
+import { REDIRECTS } from './lib/redirects';
 
 const nextConfig: NextConfig = {
-  output: 'export',
-  basePath: process.env.GITHUB_PAGES === 'true'? '/WoT' : '',
+  basePath: process.env.BASE_PATH ?? '',
+  async redirects() {
+    return REDIRECTS.map((redirect) => ({ ...redirect, permanent: true }));
+  },
   images: {
     unoptimized: true,
   },
