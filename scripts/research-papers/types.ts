@@ -3,6 +3,7 @@ export interface ResearchPaperFetchOutput {
   type: string;
   publisher: string;
   authors: string[];
+  /** Partial ISO date: 'YYYY', 'YYYY-MM' or 'YYYY-MM-DD'. */
   date: string;
   link: string;
 }
