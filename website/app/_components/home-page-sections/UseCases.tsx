@@ -5,8 +5,10 @@ import { PageSection } from '../PageSection';
 import { LinkButton } from '../LinkButton';
 import { Testimonial, TESTIMONIALS } from '@/lib/useCases';
 import { TestimonialItem } from '../TestimonialItem';
+import { useDictionary } from '@/lib/i18n/I18nProvider';
 
 export function UseCases() {
+  const t = useDictionary().home.useCases;
   const isClient = useSyncExternalStore(
     () => () => {},
     () => true,
@@ -18,7 +20,7 @@ export function UseCases() {
   return (
     <Stack direction={{ sm: 'column', md: 'row' }} gap={{ xs: 2, md: 10 }}>
       <PageSection
-        title="Use Cases"
+        title={t.title}
         sx={{
           width: {
             xs: '100%',
@@ -27,15 +29,8 @@ export function UseCases() {
         }}
       >
         <Stack gap={1}>
-          <Typography>
-            The Web of Things technologies apply to a variety of domains and unlock use cases. Whether it be industrial
-            automation, smart home, infrastructure or agentic systems, you can use WoT for your solution. Find out below
-            how the properties, actions, events abstraction over multitude of protocols and domains work.
-          </Typography>
-          <Typography>
-            Read testimonials from industry leaders and W3C members to see how they are adopting the Web of Things
-            standard to drive interoperability and innovation.
-          </Typography>
+          <Typography>{t.intro}</Typography>
+          <Typography>{t.testimonialsIntro}</Typography>
           <LinkButton
             path="/use-cases"
             sx={{
@@ -45,7 +40,7 @@ export function UseCases() {
               },
             }}
           >
-            Explore WoT Use Cases
+            {t.cta}
           </LinkButton>
         </Stack>
       </PageSection>
@@ -92,7 +87,7 @@ export function UseCases() {
           }}
         >
           <Typography level="title-lg" my={2}>
-            Testimonials
+            {t.testimonials}
           </Typography>
           <AccordionGroup>
             {testimonials.map((testimonial) => (

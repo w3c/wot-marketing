@@ -9,12 +9,15 @@ import { DesktopSubnavigation } from './DesktopSubnavigation';
 import { MobileNavbar } from './MobileNavbar';
 import { useState, useRef, useEffect } from 'react';
 import { TabletNavbar } from './TabletNavbar';
-import { Route } from 'next';
+import { LanguageSwitcher } from './LanguageSwitcher';
 import { useTypedPathname } from '@/lib/utils/path';
+import { AppPath, localizePath } from '@/lib/i18n/config';
+import { useDictionary, useLocale } from '@/lib/i18n/I18nProvider';
+import { getNavbarElements } from '@/lib/navbarElements';
 
 export type NavbarPage = {
   label: string;
-  path: Route;
+  path: AppPath;
 };
 
 export type NavbarSubpages = {
@@ -22,7 +25,7 @@ export type NavbarSubpages = {
   description: string;
   subpages: {
     label: string;
-    path: Route;
+    path: AppPath;
     description: string;
   }[];
 };
@@ -31,6 +34,9 @@ export type NavbarElement = NavbarPage | NavbarSubpages;
 
 export function Navbar() {
   const pathName = useTypedPathname();
+  const dict = useDictionary();
+  const lang = useLocale();
+  const elements = getNavbarElements(dict);
   const [isSubnavigationOpen, setIsSubnavigationOpen] = useState(false);
   const [activeSubnavigation, setActiveSubnavigation] = useState<NavbarSubpages | null>(null);
   const navRef = useRef<HTMLDivElement>(null);
@@ -86,22 +92,24 @@ export function Navbar() {
           alignItems="baseline"
           sx={{ width: '100%', maxWidth: '1800px' }}
         >
-          <Link
-            href="/"
-            style={{ minWidth: '250px', textDecoration: 'none' }}
+          <Box
+            component={Link}
+            href={localizePath(lang, '/')}
+            sx={{ minWidth: { lg: '250px' }, textDecoration: 'none' }}
             onClick={() => setIsSubnavigationOpen(false)}
           >
             <Stack direction="row" alignItems="center" gap={2}>
-              <Image src={wotLogo} width={80} alt="W3C WoT Logo" />
+              <Image src={wotLogo} width={80} alt={dict.nav.logoAlt} />
               <Typography level="h3" color="primary" sx={{ display: { xs: 'none', sm: 'block' } }}>
                 Web of Things
               </Typography>
             </Stack>
-          </Link>
+          </Box>
 
           {/* Desktop navigation - hidden below lg */}
           <Box sx={{ display: { xs: 'none', lg: 'contents' } }}>
             <DesktopNavbar
+              elements={elements}
               pathName={pathName}
               setActiveSubnavigation={setActiveSubnavigation}
               activeSubnavigation={activeSubnavigation}
@@ -110,15 +118,19 @@ export function Navbar() {
             />
           </Box>
 
-          {/* Tablet navigation - visible only at sm and md */}
-          <Box sx={{ display: { xs: 'none', sm: 'flex', lg: 'none' } }}>
-            <TabletNavbar currentPage={pathName} />
-          </Box>
+          <Stack direction="row" alignItems="center" gap={0.5} sx={{ display: { lg: 'none' }, alignSelf: 'center' }}>
+            <LanguageSwitcher />
 
-          {/* Mobile navigation - visible only at xs */}
-          <Box sx={{ display: { xs: 'flex', sm: 'none' } }}>
-            <MobileNavbar currentPage={pathName} />
-          </Box>
+            {/* Tablet navigation - visible only at sm and md */}
+            <Box sx={{ display: { xs: 'none', sm: 'flex' } }}>
+              <TabletNavbar elements={elements} currentPage={pathName} />
+            </Box>
+
+            {/* Mobile navigation - visible only at xs */}
+            <Box sx={{ display: { xs: 'flex', sm: 'none' } }}>
+              <MobileNavbar elements={elements} currentPage={pathName} />
+            </Box>
+          </Stack>
         </Stack>
       </Card>
     </Box>

@@ -1,5 +1,5 @@
-import { Link, Typography } from '@mui/joy';
 import { StaticImageData } from 'next/image';
+import type { Dictionary } from './i18n/dictionaries';
 
 import thumbWotExplainer from '@/public/video-previews/video-thumbnail-wot-explainer.png';
 import thumbWotEu2024 from '@/public/video-previews/video-thumbnail-wot_eu_2024.png';
@@ -27,14 +27,16 @@ export interface Video {
 }
 
 export interface VideoSection {
-  title: string;
-  description?: React.ReactNode;
+  /** Key of the section title in the dictionaries (videos.sections) */
+  id: keyof Dictionary['videos']['sections'];
+  /** Links of the section description in the dictionaries (videos.tutorialsDescription) */
+  descriptionLinks?: string[];
   videos: Video[];
 }
 
 export const VIDEO_SECTIONS: VideoSection[] = [
   {
-    title: 'Introduction',
+    id: 'introduction',
     videos: [
       {
         title: 'Web of Things (WoT) Explainer Video',
@@ -60,15 +62,11 @@ export const VIDEO_SECTIONS: VideoSection[] = [
     ],
   },
   {
-    title: 'Tutorials',
-    description: (
-      <Typography sx={{ mb: 3 }}>
-        A step-by-step tutorial can be found on the{' '}
-        <Link href="https://w3c.github.io/wot-cg/tutorials/whatiswot/">&quot;What is WoT?&quot; page</Link> of the W3C
-        WoT Community Group and the corresponding{' '}
-        <Link href="https://www.youtube.com/playlist?list=PL7z9Jd8H_9zpA7LFyWy8-kuHvIfpL4X8i">YouTube playlist</Link>
-      </Typography>
-    ),
+    id: 'tutorials',
+    descriptionLinks: [
+      'https://w3c.github.io/wot-cg/tutorials/whatiswot/',
+      'https://www.youtube.com/playlist?list=PL7z9Jd8H_9zpA7LFyWy8-kuHvIfpL4X8i',
+    ],
     videos: [
       {
         title: "Global Summit for Node.js'22 - Bringing the Power of the Web to the IoT: Web of Things and node-wot",
@@ -98,7 +96,7 @@ export const VIDEO_SECTIONS: VideoSection[] = [
     ],
   },
   {
-    title: 'Interviews, Meetings, Conferences',
+    id: 'talks',
     videos: [
       {
         title: 'WoT@Industry Conference 2024',

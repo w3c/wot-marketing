@@ -1,8 +1,9 @@
-import { Route } from 'next';
+import { AppPath } from './i18n/config';
 
+// Destinations have no locale prefix, it is added by proxy.ts
 interface Redirect {
   source: string;
-  destination: Route;
+  destination: AppPath;
 }
 
 export const REDIRECTS: Redirect[] = [
@@ -20,7 +21,7 @@ export const REDIRECTS: Redirect[] = [
   },
   {
     source: '/activities/task-forces/:slug',
-    destination: '/participate/working-group/task-forces/:slug' as Route,
+    destination: '/participate/working-group/task-forces/:slug',
   },
   {
     source: '/activities/events',
@@ -36,11 +37,11 @@ export const REDIRECTS: Redirect[] = [
     destination: '/developers/documentation',
   },
   {
-    source: "/participate",
-    destination: "/",
+    source: '/participate',
+    destination: '/',
   },
   {
-    source: "/about",
-    destination: "/",
-  }
+    source: '/about',
+    destination: '/',
+  },
 ];

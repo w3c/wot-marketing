@@ -4,11 +4,13 @@ import { useState, useEffect, useCallback } from 'react';
 import { NavbarElement, NavbarSubpages } from './Navbar';
 import Link from 'next/link';
 import { NavigationDrawerFooter } from './NavigationDrawerFooter';
-import { NAVBAR_ELEMENTS } from '@/lib/navbarElements';
 import { isSubPath } from '@/lib/utils/path';
-import { Route } from 'next';
+import { AppPath, localizePath } from '@/lib/i18n/config';
+import { useDictionary, useLocale } from '@/lib/i18n/I18nProvider';
 
-export function TabletNavbar({ currentPage }: { currentPage: Route }) {
+export function TabletNavbar({ elements, currentPage }: { elements: NavbarElement[]; currentPage: AppPath }) {
+  const dict = useDictionary();
+  const lang = useLocale();
   const [open, setOpen] = useState(false);
   const [activeSubnavigation, setActiveSubnavigation] = useState<NavbarSubpages | null>(null);
   const [isSubnavigationOpen, setIsSubnavigationOpen] = useState(false);
@@ -36,7 +38,7 @@ export function TabletNavbar({ currentPage }: { currentPage: Route }) {
 
   return (
     <>
-      <IconButton aria-label="Menu" variant="plain" onClick={() => setOpen(true)}>
+      <IconButton aria-label={dict.nav.menu} variant="plain" onClick={() => setOpen(true)}>
         <Menu />
       </IconButton>
       <Drawer
@@ -77,7 +79,7 @@ export function TabletNavbar({ currentPage }: { currentPage: Route }) {
             <Stack>
               {activeSubnavigation?.subpages.map((page) => (
                 <Link
-                  href={page.path}
+                  href={localizePath(lang, page.path)}
                   key={page.path}
                   style={{ width: '100%' }}
                   onMouseOver={() => {
@@ -115,7 +117,7 @@ export function TabletNavbar({ currentPage }: { currentPage: Route }) {
         >
           <Stack gap={4}>
             <Stack direction="row" justifyContent="space-between" alignItems="center">
-              <Typography level="h3">Navigation</Typography>
+              <Typography level="h3">{dict.nav.title}</Typography>
               <IconButton
                 onClick={() => {
                   setIsSubnavigationOpen(false);
@@ -126,7 +128,7 @@ export function TabletNavbar({ currentPage }: { currentPage: Route }) {
               </IconButton>
             </Stack>
             <Stack gap={0.5}>
-              {NAVBAR_ELEMENTS.map((page) =>
+              {elements.map((page) =>
                 'subpages' in page ? (
                   <Button
                     key={page.label}
@@ -157,7 +159,7 @@ export function TabletNavbar({ currentPage }: { currentPage: Route }) {
                     {page.label}
                   </Button>
                 ) : (
-                  <Link href={page.path} key={page.path} style={{ width: '100%' }}>
+                  <Link href={localizePath(lang, page.path)} key={page.path} style={{ width: '100%' }}>
                     <Button
                       size="lg"
                       fullWidth
