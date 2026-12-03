@@ -60,10 +60,12 @@ export function TestimonialItem({ testimonial, isAlwaysOpen }: { testimonial: Te
               >
                 {testimonial.content}
               </Typography>
-              <Typography level="body-xs" sx={{ color: 'text.secondary' }}>
-                - <strong>{testimonial.author?.split(',')[0]}</strong>,{' '}
-                {testimonial.author?.split(',').slice(1).join(',')}
-              </Typography>
+              {testimonial.author && (
+                <Typography level="body-xs" sx={{ color: 'text.secondary' }}>
+                  - <strong>{testimonial.author.split(',')[0]}</strong>,{' '}
+                  {testimonial.author.split(',').slice(1).join(',')}
+                </Typography>
+              )}
             </Box>
           )}
         </Box>
