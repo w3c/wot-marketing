@@ -24,50 +24,76 @@ export function TestimonialItem({ testimonial, isAlwaysOpen }: { testimonial: Te
       </AccordionSummary>
       <AccordionDetails>
         <Box sx={{ p: 1, pt: 0.5 }}>
-          {testimonial.isJoint ? (
-            <Stack gap={3}>
-              {testimonial.quotes?.map((q, idx) => (
-                <Box key={idx}>
-                  <Typography
-                    level="body-md"
-                    sx={{
-                      fontStyle: 'italic',
-                      borderLeft: '3px solid',
-                      borderColor: 'var(--joy-palette-primary-plainColor)',
-                      pl: 2,
-                      mb: 1,
-                    }}
-                  >
-                    {q.quote}
-                  </Typography>
-                  <Typography level="body-xs" sx={{ color: 'text.secondary' }}>
-                    - <strong>{q.author.split(',')[0]}</strong>, {q.author.split(',').slice(1).join(',')}
-                  </Typography>
-                </Box>
-              ))}
-            </Stack>
-          ) : (
-            <Box>
-              <Typography
-                level="body-md"
-                sx={{
-                  fontStyle: 'italic',
-                  borderLeft: '3px solid',
-                  borderColor: 'var(--joy-palette-primary-plainColor)',
-                  pl: 2,
-                  mb: 1,
-                }}
-              >
-                {testimonial.content}
-              </Typography>
-              <Typography level="body-xs" sx={{ color: 'text.secondary' }}>
-                - <strong>{testimonial.author?.split(',')[0]}</strong>,{' '}
-                {testimonial.author?.split(',').slice(1).join(',')}
-              </Typography>
-            </Box>
-          )}
+          <TestimonialContent testimonial={testimonial} />
         </Box>
       </AccordionDetails>
     </Accordion>
+  );
+}
+
+export function TestimonialContent({ testimonial, size = 'md' }: { testimonial: Testimonial; size?: 'md' | 'lg' }) {
+  const quotes = testimonial.isJoint
+    ? (testimonial.quotes ?? [])
+    : [{ quote: testimonial.content ?? '', author: testimonial.author ?? '' }];
+
+  return (
+    <Stack gap={size === 'lg' ? 4 : 3}>
+      {quotes.map((q, idx) => (
+        <Quote key={idx} quote={q.quote} author={q.author} size={size} />
+      ))}
+    </Stack>
+  );
+}
+
+function Quote({ quote, author, size }: { quote: string; author: string; size: 'md' | 'lg' }) {
+  const [name, ...rest] = author.split(',');
+  const role = rest.join(',').trim();
+
+  if (size === 'md') {
+    return (
+      <Box>
+        <Typography
+          level="body-md"
+          sx={{
+            fontStyle: 'italic',
+            borderLeft: '3px solid',
+            borderColor: 'var(--joy-palette-primary-plainColor)',
+            pl: 2,
+            mb: 1,
+          }}
+        >
+          {quote}
+        </Typography>
+        <Typography level="body-xs" sx={{ color: 'text.secondary' }}>
+          - <strong>{name}</strong>, {role}
+        </Typography>
+      </Box>
+    );
+  }
+
+  return (
+    <Stack gap={2}>
+      <Typography
+        level="body-lg"
+        sx={{
+          fontStyle: 'italic',
+          lineHeight: 1.75,
+          color: 'text.primary',
+          borderLeft: '3px solid',
+          borderColor: 'var(--joy-palette-primary-plainColor)',
+          pl: 3,
+        }}
+      >
+        {quote}
+      </Typography>
+      <Box>
+        <Typography level="title-sm">{name}</Typography>
+        {role && (
+          <Typography level="body-sm" sx={{ color: 'text.tertiary', mt: 0.25 }}>
+            {role}
+          </Typography>
+        )}
+      </Box>
+    </Stack>
   );
 }

@@ -5,6 +5,7 @@ import { Liaisons } from './_components/home-page-sections/Liaisons';
 import { WhyJoin } from './_components/home-page-sections/WhyJoin';
 import { RecentActivities } from './_components/home-page-sections/RecentActivities';
 import { UseCases } from './_components/home-page-sections/UseCases';
+import { Testimonials } from './_components/home-page-sections/Testimonials';
 import { MastodonFeed } from './_components/home-page-sections/MastodonFeed';
 import { FeaturedUpdate } from './_components/home-page-sections/FeaturedUpdate';
 
@@ -17,6 +18,7 @@ export default function HomePage() {
       <FeaturedUpdate />
       <WoTInANutshell />
       <UseCases />
+      <Testimonials />
       <Members />
       <Liaisons />
       <WhyJoin />
