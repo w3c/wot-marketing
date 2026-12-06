@@ -50,7 +50,7 @@
           "languages": [
             "Java"
           ],
-          "lastUpdated": "2026-11-27T14:09:04Z",
+          "lastUpdated": "2026-12-04T09:52:04Z",
           "homepageUrl": "https://eclipse.dev/ditto/",
           "platforms": [
             "Library"
@@ -141,7 +141,7 @@
           "languages": [
             "TypeScript"
           ],
-          "lastUpdated": "2026-11-06T08:41:47Z",
+          "lastUpdated": "2026-12-04T09:40:14Z",
           "homepageUrl": "https://thingweb.io",
           "platforms": [
             "Library",
@@ -157,7 +157,7 @@
           "languages": [
             "Java"
           ],
-          "lastUpdated": "2026-11-27T14:09:04Z",
+          "lastUpdated": "2026-12-04T09:52:04Z",
           "homepageUrl": "https://eclipse.dev/ditto/",
           "platforms": [
             "Library"
@@ -216,7 +216,7 @@
           "languages": [
             "Python"
           ],
-          "lastUpdated": "2026-11-03T14:09:59Z",
+          "lastUpdated": "2026-11-29T17:17:42Z",
           "homepageUrl": "https://thingctx.com",
           "platforms": [
             "Library",
@@ -249,7 +249,7 @@
           "languages": [
             "TypeScript"
           ],
-          "lastUpdated": "2026-11-06T08:41:47Z",
+          "lastUpdated": "2026-12-04T09:40:14Z",
           "homepageUrl": "https://thingweb.io",
           "platforms": [
             "Library",
@@ -415,7 +415,7 @@
           "description": "Semantic storage for device metadata based on W3C Thing Description information model",
           "repoUrl": "https://github.com/eclipse-thingweb/domus-tdd-api",
           "languages": [],
-          "lastUpdated": "2026-08-10T10:49:23Z",
+          "lastUpdated": "2026-12-03T09:28:22Z",
           "homepageUrl": "https://thingweb.io",
           "platforms": [
             "Service"
@@ -599,7 +599,7 @@
           "description": "An industrial connectivity edge application translating from proprietary protocols to OPC UA leveraging the W3C Web of Things (WoT) thing descriptions.",
           "repoUrl": "https://github.com/OPCFoundation/UA-EdgeTranslator",
           "languages": [],
-          "lastUpdated": "2026-11-21T15:32:16Z",
+          "lastUpdated": "2026-12-05T08:04:03Z",
           "homepageUrl": null,
           "platforms": [
             "Service"
@@ -612,7 +612,7 @@
           "description": "A a multi-layer software framework that virtualizes IoT devices into interoperable Virtual Objects, enabling standardized management, semantic abstraction, service composition, and seamless integration with edge/coud technologies",
           "repoUrl": "https://gitlab.eclipse.org/eclipse/vostack/vostack",
           "languages": [],
-          "lastUpdated": "2026-10-25T16:44:15.982Z",
+          "lastUpdated": "2026-12-03T17:52:26.159Z",
           "homepageUrl": null,
           "platforms": [
             "Service"
