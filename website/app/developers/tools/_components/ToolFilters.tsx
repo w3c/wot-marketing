@@ -1,4 +1,5 @@
-import { Box, Stack } from '@mui/joy';
+import { Button, Sheet, Switch, Typography } from '@mui/joy';
+import { RotateCcw } from 'lucide-react';
 import { Filter } from './Filter';
 import toolsJSON from '@/lib/generated/devToolsOutput.json';
 import { DevToolsOutput, ToolOutput } from '../../../../../scripts/dev-tools/types';
@@ -68,13 +69,25 @@ export function ToolFilters({
     [allLanguagesOptions, category, platform, showObsolete, getMatchCount]
   );
 
-  const disabledObsolete = useMemo(
-    () => ['Show', 'Hide'].filter((opt) => getMatchCount(category, platform, language, opt) === 0),
-    [category, platform, language, getMatchCount]
-  );
+  const obsoleteToggleDisabled =
+    getMatchCount(category, platform, language, showObsolete === 'Show' ? 'Hide' : 'Show') === 0;
+  const matchCount = getMatchCount(category, platform, language, showObsolete);
+  const hasActiveFilters = category !== 'All' || platform !== 'All' || language !== 'All' || showObsolete !== 'Hide';
 
   return (
-    <Stack gap={2}>
+    <Sheet
+      variant="outlined"
+      sx={{
+        display: 'flex',
+        flexWrap: 'wrap',
+        alignItems: 'center',
+        columnGap: 1.5,
+        rowGap: 1,
+        px: 1.5,
+        py: 1,
+        borderRadius: 'md',
+      }}
+    >
       <Filter
         label="Category"
         options={allCategoriesOptions}
@@ -96,13 +109,43 @@ export function ToolFilters({
         onClick={(option) => setLanguage(option)}
         disabledOptions={disabledLanguages}
       />
-      <Filter
-        label="Obsolete*"
-        options={['Show', 'Hide']}
-        selectedOption={showObsolete}
-        onClick={(option) => setShowObsolete(option)}
-        disabledOptions={disabledObsolete}
-      />
-    </Stack>
+      <Typography
+        component="label"
+        level="body-sm"
+        startDecorator={
+          <Switch
+            size="sm"
+            checked={showObsolete === 'Show'}
+            disabled={obsoleteToggleDisabled}
+            onChange={(event) => setShowObsolete(event.target.checked ? 'Show' : 'Hide')}
+          />
+        }
+        sx={{ gap: 0.5 }}
+      >
+        Show obsolete*
+      </Typography>
+      {hasActiveFilters && (
+        <Button
+          size="sm"
+          variant="plain"
+          color="neutral"
+          startDecorator={<RotateCcw size={14} />}
+          onClick={() => {
+            setCategory('All');
+            setPlatform('All');
+            setLanguage('All');
+            setShowObsolete('Hide');
+          }}
+        >
+          Reset
+        </Button>
+      )}
+      <Typography level="body-sm" sx={{ ml: 'auto' }} aria-live="polite">
+        <Typography color="primary" fontWeight="lg">
+          {matchCount}
+        </Typography>{' '}
+        {matchCount === 1 ? 'tool' : 'tools'}
+      </Typography>
+    </Sheet>
   );
 }

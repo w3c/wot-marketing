@@ -1,0 +1,37 @@
+name: Video
+description: Suggest a WoT-related video for the W3C WoT website
+title: '[Video]: '
+labels: ['issue-form']
+body:
+  - type: input
+    id: title
+    attributes:
+      label: Video title
+    validations:
+      required: true
+
+  - type: input
+    id: url
+    attributes:
+      label: Public video URL
+    validations:
+      required: true
+
+  - type: dropdown
+    id: category
+    attributes:
+      label: Suggested category
+      options:
+        - Introduction
+        - Tutorials
+        - Interviews, Meetings, Conferences
+        - Other / Not sure
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: How does the video relate to W3C Web of Things?
+    validations:
+      required: true

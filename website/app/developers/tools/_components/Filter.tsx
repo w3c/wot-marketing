@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, FormControl, FormLabel, Stack, ToggleButtonGroup, Typography } from '@mui/joy';
+import { Option, Select, Typography } from '@mui/joy';
 
 export function Filter({
   label,
@@ -15,33 +15,31 @@ export function Filter({
   onClick: (value: string) => void;
   disabledOptions?: string[];
 }) {
+  const isActive = selectedOption !== 'All';
+
   return (
-    <FormControl>
-      <FormLabel>{label}</FormLabel>
-      <ToggleButtonGroup
-        size="sm"
-        value={selectedOption}
-        onChange={(_, value) => value !== null && value !== selectedOption && onClick(value)}
-        sx={{
-          flexWrap: 'wrap',
-          rowGap: 0.5,
-        }}
-      >
-        {options.map((option) => (
-          <Button
-            value={option}
-            key={option}
-            disabled={disabledOptions.includes(option)}
-            color={option === selectedOption ? 'primary' : 'neutral'}
-            variant={option === selectedOption ? 'solid' : 'outlined'}
-            sx={{
-              borderSize: '1px',
-            }}
-          >
-            {option}
-          </Button>
-        ))}
-      </ToggleButtonGroup>
-    </FormControl>
+    <Select
+      size="sm"
+      value={selectedOption}
+      onChange={(_, value) => value !== null && value !== selectedOption && onClick(value)}
+      variant={isActive ? 'soft' : 'outlined'}
+      color={isActive ? 'primary' : 'neutral'}
+      startDecorator={
+        <Typography level="body-xs" textColor="inherit" sx={{ opacity: 0.7 }}>
+          {label}
+        </Typography>
+      }
+      slotProps={{
+        button: { 'aria-label': label },
+        listbox: { sx: { maxHeight: 320 } },
+      }}
+      sx={{ minWidth: 150, fontWeight: 'md' }}
+    >
+      {options.map((option) => (
+        <Option value={option} key={option} disabled={disabledOptions.includes(option)}>
+          {option}
+        </Option>
+      ))}
+    </Select>
   );
 }
