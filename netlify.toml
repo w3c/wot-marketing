@@ -5,4 +5,4 @@
 
 [build.environment]
   NODE_VERSION = "22"
-  BASE_PATH = ""
+  BASE_PATH = "/WoT"
