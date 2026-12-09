@@ -4,7 +4,6 @@ import { Metadata } from 'next';
 import { Navbar } from './_components/navbar/Navbar';
 import { Footer } from './_components/Footer';
 import { Box, Stack } from '@mui/joy';
-import { Redirects } from './_components/Redirects';
 
 export const metadata: Metadata = {
   title: 'Web of Things',
@@ -19,7 +18,6 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
         <link rel="me" href="https://w3c.social/@wot" />
       </head>
       <body>
-        <Redirects />
         <ThemeRegistry>
           <Stack minHeight="100vh">
             <Navbar />
