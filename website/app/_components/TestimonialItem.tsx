@@ -64,9 +64,11 @@ function Quote({ quote, author, size }: { quote: string; author: string; size: '
         >
           {quote}
         </Typography>
-        <Typography level="body-xs" sx={{ color: 'text.secondary' }}>
-          - <strong>{name}</strong>, {role}
-        </Typography>
+        {author && (
+          <Typography level="body-xs" sx={{ color: 'text.secondary' }}>
+            - <strong>{name}</strong>, {role}
+          </Typography>
+        )}
       </Box>
     );
   }
@@ -86,14 +88,16 @@ function Quote({ quote, author, size }: { quote: string; author: string; size: '
       >
         {quote}
       </Typography>
-      <Box>
-        <Typography level="title-sm">{name}</Typography>
-        {role && (
-          <Typography level="body-sm" sx={{ color: 'text.tertiary', mt: 0.25 }}>
-            {role}
-          </Typography>
-        )}
-      </Box>
+      {author && (
+        <Box>
+          <Typography level="title-sm">{name}</Typography>
+          {role && (
+            <Typography level="body-sm" sx={{ color: 'text.tertiary', mt: 0.25 }}>
+              {role}
+            </Typography>
+          )}
+        </Box>
+      )}
     </Stack>
   );
 }
