@@ -72,8 +72,7 @@ export function ToolFilters({
   const obsoleteToggleDisabled =
     getMatchCount(category, platform, language, showObsolete === 'Show' ? 'Hide' : 'Show') === 0;
   const matchCount = getMatchCount(category, platform, language, showObsolete);
-  const hasActiveFilters =
-    category !== 'All' || platform !== 'All' || language !== 'All' || showObsolete !== 'Hide';
+  const hasActiveFilters = category !== 'All' || platform !== 'All' || language !== 'All' || showObsolete !== 'Hide';
 
   return (
     <Sheet
