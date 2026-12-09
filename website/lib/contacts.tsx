@@ -53,7 +53,7 @@ export const CONTACTS: Contact[] = [
   {
     title: 'Edit this Website',
     description: 'Help us improve this website by editing it directly or reporting an issue',
-    href: 'https://github.com/w3c/wot-marketing/issues',
+    href: 'https://github.com/w3c/wot-marketing',
     icon: <Image src={GitHubIcon} alt="GitHub" width={24} height={24} />,
   },
 ];
