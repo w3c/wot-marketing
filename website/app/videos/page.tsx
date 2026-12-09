@@ -1,14 +1,25 @@
 import { AspectRatio, Card, CardContent, CardOverflow, Grid, Link, Stack, Typography } from '@mui/joy';
+import { LinkButton } from '../_components/LinkButton';
 import { PageLayout } from '../_components/PageLayout';
 import { PageSection } from '../_components/PageSection';
 import Image, { StaticImageData } from 'next/image';
 import { VIDEO_SECTIONS } from '@/lib/videos';
+import { ExternalLink } from 'lucide-react';
 
 export default function Videos() {
   return (
     <PageLayout
       title="WoT Videos"
-      subtitle="A collection of videos related to the Web of Things (WoT) with useful insights on tutorials, specifications, and real-world applications"
+      subtitle="A collection of videos related to the Web of Things (WoT), including tutorials, walkthroughs of the specifications, conference talks, and demonstrations of real-world applications, to help you understand the technology and get started with it"
+      action={
+        <LinkButton
+          size="sm"
+          endDecorator={<ExternalLink size={14} />}
+          external_url="https://github.com/w3c/wot-marketing/issues/new?template=video.yaml"
+        >
+          Suggest a video
+        </LinkButton>
+      }
     >
       {VIDEO_SECTIONS.map((section) => (
         <PageSection key={section.title} title={section.title}>

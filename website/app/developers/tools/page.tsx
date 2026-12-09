@@ -1,15 +1,16 @@
 'use client';
 
+import { LinkButton } from '@/app/_components/LinkButton';
 import { PageLayout } from '@/app/_components/PageLayout';
 import { ReactNode, useMemo, useState } from 'react';
 import { ToolFilters } from './_components/ToolFilters';
 import toolsJSON from '@/lib/generated/devToolsOutput.json';
 import { DevToolsOutput, ToolOutput } from '../../../../scripts/dev-tools/types';
-import { Alert, Link, Modal, ModalClose, ModalDialog, Stack, Typography } from '@mui/joy';
+import { Link, Modal, ModalClose, ModalDialog, Stack, Typography } from '@mui/joy';
 import GitHubLogo from '@/public/github.png';
 import GitLabLogo from '@/public/gitlab.png';
 import Image, { StaticImageData } from 'next/image';
-import { Building, Clock, FolderGit2, House, Monitor, Scale } from 'lucide-react';
+import { Building, Clock, ExternalLink, FolderGit2, House, Monitor, Scale } from 'lucide-react';
 import { StyledTable } from '@/app/_components/StyledTable';
 
 export default function ToolsPage() {
@@ -92,29 +93,27 @@ export default function ToolsPage() {
     <PageLayout
       title="WoT Tools"
       subtitle="Various resources for building Web of Things applications, including libraries, ready-to-use software, services, and SDKs tailored for different development stages, are grouped below "
+      action={
+        <LinkButton
+          size="sm"
+          endDecorator={<ExternalLink size={14} />}
+          external_url="https://github.com/w3c/wot-marketing/issues/new?template=dev-tools.yaml"
+        >
+          Submit a developer tool
+        </LinkButton>
+      }
       banner={
-        <Stack gap={3}>
-          <ToolFilters
-            category={categoryFilter}
-            platform={platformFilter}
-            language={languageFilter}
-            showObsolete={showObsoleteFilter}
-            setCategory={setCategoryFilter}
-            setPlatform={setPlatformFilter}
-            setLanguage={setLanguageFilter}
-            setShowObsolete={setShowObsoleteFilter}
-            getMatchCount={getMatchCount}
-          />
-          <Alert variant="outlined" sx={{ width: 'fit-content', gap: 0.5 }}>
-            Showing
-            <Typography color="primary" fontWeight="bold">
-              {Object.values(filteredTools).reduce((acc, category) => {
-                return acc + Object.values(category).reduce((acc, subCategory) => acc + subCategory.tools.length, 0);
-              }, 0)}
-            </Typography>
-            matching tools
-          </Alert>
-        </Stack>
+        <ToolFilters
+          category={categoryFilter}
+          platform={platformFilter}
+          language={languageFilter}
+          showObsolete={showObsoleteFilter}
+          setCategory={setCategoryFilter}
+          setPlatform={setPlatformFilter}
+          setLanguage={setLanguageFilter}
+          setShowObsolete={setShowObsoleteFilter}
+          getMatchCount={getMatchCount}
+        />
       }
     >
       {selectedTool && (

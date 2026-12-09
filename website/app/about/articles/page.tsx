@@ -1,3 +1,4 @@
+import { LinkButton } from '@/app/_components/LinkButton';
 import { PageLayout } from '@/app/_components/PageLayout';
 import { PageSection } from '@/app/_components/PageSection';
 import { StyledTable } from '@/app/_components/StyledTable';
@@ -28,7 +29,18 @@ export default function Articles() {
         </>
       }
     >
-      <PageSection title="Articles and Press Releases">
+      <PageSection
+        title="Articles and Press Releases"
+        action={
+          <LinkButton
+            size="sm"
+            endDecorator={<ExternalLink size={14} />}
+            external_url="https://github.com/w3c/wot-marketing/issues/new?template=article.yaml"
+          >
+            Submit an article
+          </LinkButton>
+        }
+      >
         <Stack gap={2}>
           <Alert sx={{ display: 'block' }} variant="outlined">
             Note that the W3C does not guarantee the validity of the publications. When searching for other
@@ -63,14 +75,21 @@ export default function Articles() {
           />
         </Stack>
       </PageSection>
-      <PageSection title="Research Papers">
+      <PageSection
+        title="Research Papers"
+        action={
+          <LinkButton
+            size="sm"
+            endDecorator={<ExternalLink size={14} />}
+            external_url="https://github.com/w3c/wot-marketing/issues/new?template=research-paper.yaml"
+          >
+            Submit a research paper
+          </LinkButton>
+        }
+      >
         <Stack gap={2}>
-          <Alert variant="outlined" sx={{ gap: 0.5 }}>
-            All research papers related to the WoT with a DOI number are accepted to this list. Please{' '}
-            <Link href="https://github.com/w3c/wot-marketing/issues/new" sx={{ fontSize: '14px' }}>
-              create an issue
-            </Link>{' '}
-            to add your paper.
+          <Alert variant="outlined">
+            All research papers related to the WoT with a DOI number are accepted to this list.
           </Alert>
           <StyledTable
             header={[
