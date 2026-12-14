@@ -1,4 +1,5 @@
 import { ARTICLES } from '@/lib/articles';
+import { formatPartialDate } from '@/lib/dates';
 import { EVENTS } from '@/lib/events';
 import { Typography, Chip, Box } from '@mui/joy';
 import { PageSection } from '../PageSection';
@@ -23,7 +24,7 @@ export function RecentActivities() {
             key={article.title + index}
             url={article.url}
             title={article.title}
-            subtitle={`${article.publisher} | ${article.type} | ${article.date}`}
+            subtitle={`${article.publisher} | ${article.type} | ${formatPartialDate(article.date)}`}
             sx={{ gridColumn: { md: '1' }, gridRow: { md: String(index + 2) } }}
           />
         ))}

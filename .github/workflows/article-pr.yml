@@ -19,6 +19,8 @@ jobs:
           script: |
             const FILE = 'website/lib/articles.json';
             const TYPES = ['Article', 'Blog Post', 'News', 'Press Release', 'Social Media Post'];
+            // Must match the month dropdown options in .github/ISSUE_TEMPLATE/article.yaml
+            const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
             const { owner, repo } = context.repo;
             const issue = context.payload.issue;
 
@@ -33,9 +35,10 @@ jobs:
 
             const title = singleLine(issue.title.replace(/^\[ARTICLE\]:/i, ''));
             const publisher = singleLine(field('Publisher'));
-            const month = field('Publication month');
+            const month = MONTHS.indexOf(field('Publication month')) + 1;
             const year = field('Publication year');
-            const date = /^[A-Z][a-z]+$/.test(month) && /^\d{4}$/.test(year) ? `${month} ${year}` : '';
+            // Stored as YYYY-MM so the website can render it in any locale
+            const date = month && /^\d{4}$/.test(year) ? `${year}-${String(month).padStart(2, '0')}` : '';
             const type = field('Article type');
             const notes = field('Add any other context that may help reviewers.');
 
@@ -58,9 +61,8 @@ jobs:
             }
 
             // Articles are ordered newest first
-            const time = (value) => Date.parse(`1 ${value} UTC`);
-            const index = articles.findIndex((article) => time(article.date) <= time(date));
-            articles.splice(index === -1 ? (Number.isNaN(time(date)) ? 0 : articles.length) : index, 0, {
+            const index = articles.findIndex((article) => article.date <= date);
+            articles.splice(index === -1 ? articles.length : index, 0, {
               title,
               url: url.href,
               type: TYPES.includes(type) ? type : 'Article',

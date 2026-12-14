@@ -3,19 +3,10 @@ import { PageLayout } from '@/app/_components/PageLayout';
 import { PageSection } from '@/app/_components/PageSection';
 import { StyledTable } from '@/app/_components/StyledTable';
 import { ARTICLES } from '@/lib/articles';
+import { formatPartialDate } from '@/lib/dates';
 import { ExternalLink } from 'lucide-react';
 import RESEARCH_PAPERS from '@/lib/generated/researchPapers.json';
 import { Alert, Link, Stack } from '@mui/joy';
-
-function formatPartialDate(date: string): string {
-  const [year, month, day] = date.split('-').map(Number);
-  return new Date(Date.UTC(year, (month ?? 1) - 1, day ?? 1)).toLocaleDateString('en-GB', {
-    year: 'numeric',
-    month: month ? 'long' : undefined,
-    day: day ? 'numeric' : undefined,
-    timeZone: 'UTC',
-  });
-}
 
 export default function Articles() {
   return (
@@ -60,7 +51,7 @@ export default function Articles() {
                 article.title,
                 article.type,
                 article.publisher,
-                article.date,
+                formatPartialDate(article.date),
                 <Link href={article.url} key={article.url} sx={{ display: 'flex', justifyContent: 'center' }}>
                   <ExternalLink size={17} />
                 </Link>,
