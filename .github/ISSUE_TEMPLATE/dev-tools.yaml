@@ -60,10 +60,65 @@ body:
   - type: textarea
     attributes:
       label: Description
-  - type: input
+  - type: dropdown
     attributes:
       label: Programming languages
-      description: List the programming languages the tool supports, separated by commas. Only used for libraries.
+      description: Select every programming language the tool supports. Only used for libraries.
+      multiple: true
+      options:
+        - Ada
+        - Assembly
+        - C
+        - C#
+        - C++
+        - Clojure
+        - COBOL
+        - Crystal
+        - D
+        - Dart
+        - Delphi
+        - Elixir
+        - Elm
+        - Erlang
+        - F#
+        - Fortran
+        - Go
+        - Groovy
+        - Haskell
+        - Java
+        - JavaScript
+        - Julia
+        - Kotlin
+        - Lisp
+        - Lua
+        - MATLAB
+        - Nim
+        - Objective-C
+        - OCaml
+        - Pascal
+        - Perl
+        - PHP
+        - PowerShell
+        - Prolog
+        - Python
+        - R
+        - Ruby
+        - Rust
+        - Scala
+        - Scheme
+        - Shell
+        - Smalltalk
+        - Solidity
+        - Swift
+        - Tcl
+        - TypeScript
+        - Visual Basic
+        - WebAssembly
+        - Zig
+  - type: input
+    attributes:
+      label: Other programming languages
+      description: List any languages missing from the list above, separated by commas. Only used for libraries.
   - type: input
     attributes:
       label: Homepage URL
