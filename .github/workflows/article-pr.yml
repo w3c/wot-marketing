@@ -33,7 +33,9 @@ jobs:
 
             const title = singleLine(issue.title.replace(/^\[ARTICLE\]:/i, ''));
             const publisher = singleLine(field('Publisher'));
-            const date = singleLine(field('Publication date'));
+            const month = field('Publication month');
+            const year = field('Publication year');
+            const date = /^[A-Z][a-z]+$/.test(month) && /^\d{4}$/.test(year) ? `${month} ${year}` : '';
             const type = field('Article type');
             const notes = field('Add any other context that may help reviewers.');
 
