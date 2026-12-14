@@ -9,6 +9,7 @@ interface Article {
   url: string;
   type: Type;
   publisher: string;
+  // YYYY-MM
   date: string;
 }
 
