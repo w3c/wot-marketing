@@ -5,7 +5,7 @@ labels: ['issue-form']
 body:
   - type: markdown
     attributes:
-      value: Enter the article title
+      value: Enter the article title after the prefilled prefix
 
   - type: input
     id: url
