@@ -101,6 +101,7 @@ jobs:
 
             core.setOutput('branch', branch);
             core.setOutput('base', base);
+            core.setOutput('title', `[ARTICLE]: ${title}`);
             core.setOutput('body', [notes, `Resolves #${issue.number}`].filter(Boolean).join('\n\n'));
 
       - name: Create pull request
@@ -108,8 +109,11 @@ jobs:
         env:
           # A personal token lets the PR trigger the other workflows
           GH_TOKEN: ${{ secrets.GH_TOKEN }}
-          PR_TITLE: ${{ github.event.issue.title }}
+          PR_TITLE: ${{ steps.entry.outputs.title }}
           PR_BODY: ${{ steps.entry.outputs.body }}
           PR_HEAD: ${{ steps.entry.outputs.branch }}
           PR_BASE: ${{ steps.entry.outputs.base }}
-        run: gh pr create --repo "$GITHUB_REPOSITORY" --title "$PR_TITLE" --body "$PR_BODY" --head "$PR_HEAD" --base "$PR_BASE"
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          gh pr create --repo "$GITHUB_REPOSITORY" --title "$PR_TITLE" --body "$PR_BODY" --head "$PR_HEAD" --base "$PR_BASE"
+          gh issue edit "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --title "$PR_TITLE"
