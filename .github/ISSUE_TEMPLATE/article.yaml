@@ -33,8 +33,7 @@ body:
     id: publisher
     attributes:
       label: Publisher
-      description: The organization or person that published the article.
-      placeholder: W3C
+      placeholder: The organization or person that published the article.
     validations:
       required: true
 
@@ -42,8 +41,7 @@ body:
     id: date
     attributes:
       label: Publication date
-      description: Use the month and year shown by the publisher.
-      placeholder: January 2026
+      placeholder: Month Year (e.g., January 2026)
     validations:
       required: true
 
