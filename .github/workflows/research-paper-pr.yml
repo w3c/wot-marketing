@@ -105,3 +105,4 @@ jobs:
           git commit -m "Add research paper from #$ISSUE_NUMBER"
           git push origin "$PR_HEAD"
           gh pr create --title "$PR_TITLE" --body "$PR_BODY" --head "$PR_HEAD" --base "$PR_BASE"
+          gh issue edit "$ISSUE_NUMBER" --title "$PR_TITLE"

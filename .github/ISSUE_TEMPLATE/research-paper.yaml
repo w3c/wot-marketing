@@ -1,13 +1,11 @@
 name: Research Paper
 description: Submit a WoT-related research paper for the W3C WoT website
-title: '[Research Paper]: '
+title: '[DON\'T EDIT]'
 labels: ['issue-form']
 body:
   - type: markdown
     attributes:
       value: |
-        Enter the paper title after the prefilled prefix
-
         Please submit a research paper related to the Web of Things. Publication metadata will be fetched automatically from Crossref using its DOI.
 
   - type: input
