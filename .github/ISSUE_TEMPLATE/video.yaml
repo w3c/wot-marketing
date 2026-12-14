@@ -14,18 +14,20 @@ body:
     id: url
     attributes:
       label: Public video URL
+      description: Currently, only YouTube videos are supported.
+      placeholder: https://www.youtube.com/watch?v=...
     validations:
       required: true
 
+  # Must match the section titles in website/lib/videos.tsx
   - type: dropdown
     id: category
     attributes:
-      label: Suggested category
+      label: Category
       options:
         - Introduction
         - Tutorials
         - Interviews, Meetings, Conferences
-        - Other / Not sure
     validations:
       required: true
 
