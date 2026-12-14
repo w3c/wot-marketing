@@ -83,9 +83,9 @@ The `dev-tools` and `member-organizations` scripts run automatically through the
 
 Issues opened with the issue forms also create a pull request with the ready changes:
 
-| Issue form     | Workflow                                                             | Changes                                                                 |
-| -------------- | -------------------------------------------------------------------- | ----------------------------------------------------------------------- |
-| Developer Tools | [Create Dev Tool PR](../.github/workflows/dev-tool-pr.yml)           | Adds the tool to `devToolsInput.ts` and runs `dev-tools`                |
-| Research Paper | [Create Research Paper PR](../.github/workflows/research-paper-pr.yml) | Adds the DOI to `researchPapersInput.ts` and runs `research-papers`     |
+| Issue form      | Workflow                                                               | Changes                                                             |
+| --------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Developer Tools | [Create Dev Tool PR](../.github/workflows/dev-tool-pr.yml)             | Adds the tool to `devToolsInput.ts` and runs `dev-tools`            |
+| Research Paper  | [Create Research Paper PR](../.github/workflows/research-paper-pr.yml) | Adds the DOI to `researchPapersInput.ts` and runs `research-papers` |
 
 The research paper workflow needs the `CROSSREF_MAILTO` repository secret.
