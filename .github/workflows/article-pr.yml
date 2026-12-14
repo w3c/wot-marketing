@@ -1,0 +1,95 @@
+name: Create Article PR
+
+on:
+  issues:
+    types: [opened]
+
+jobs:
+  create-pr:
+    if: contains(github.event.issue.body, '### Article URL')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Add article entry on a new branch
+        id: entry
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const FILE = 'website/lib/articles.json';
+            const TYPES = ['Article', 'Blog Post', 'News', 'Press Release', 'Social Media Post'];
+            const { owner, repo } = context.repo;
+            const issue = context.payload.issue;
+
+            const field = (label) => {
+              const start = issue.body.indexOf(`### ${label}`);
+              if (start === -1) return '';
+              const rest = issue.body.slice(start).replace(/^.*\r?\n/, '');
+              const value = rest.split(/^### /m)[0].trim();
+              return value === '_No response_' ? '' : value;
+            };
+            const singleLine = (value) => value.replace(/\s+/g, ' ').trim();
+
+            const title = singleLine(issue.title.replace(/^\[ARTICLE\]:/i, ''));
+            const publisher = singleLine(field('Publisher'));
+            const date = singleLine(field('Publication date'));
+            const type = field('Article type');
+            const notes = field('Add any other context that may help reviewers.');
+
+            let url;
+            try {
+              url = new URL(field('Article URL'));
+            } catch {}
+            if (!url || !['http:', 'https:'].includes(url.protocol)) {
+              return core.setFailed('The article URL is not a valid http(s) URL.');
+            }
+            if (!title || !publisher || !date) {
+              return core.setFailed('The issue is missing the title, publisher or publication date.');
+            }
+
+            const base = context.payload.repository.default_branch;
+            const { data: file } = await github.rest.repos.getContent({ owner, repo, path: FILE, ref: base });
+            const articles = JSON.parse(Buffer.from(file.content, 'base64').toString('utf8'));
+            if (articles.some((article) => article.url === url.href)) {
+              return core.setFailed('An article with this URL already exists.');
+            }
+
+            // Articles are ordered newest first
+            const time = (value) => Date.parse(`1 ${value} UTC`);
+            const index = articles.findIndex((article) => time(article.date) <= time(date));
+            articles.splice(index === -1 ? (Number.isNaN(time(date)) ? 0 : articles.length) : index, 0, {
+              title,
+              url: url.href,
+              type: TYPES.includes(type) ? type : 'Article',
+              publisher,
+              date,
+            });
+
+            const branch = `article/issue-${issue.number}`;
+            const { data: ref } = await github.rest.git.getRef({ owner, repo, ref: `heads/${base}` });
+            await github.rest.git.createRef({ owner, repo, ref: `refs/heads/${branch}`, sha: ref.object.sha });
+            await github.rest.repos.createOrUpdateFileContents({
+              owner,
+              repo,
+              branch,
+              path: FILE,
+              sha: file.sha,
+              message: `Add article from #${issue.number}`,
+              content: Buffer.from(`${JSON.stringify(articles, null, 2)}\n`).toString('base64'),
+            });
+
+            core.setOutput('branch', branch);
+            core.setOutput('base', base);
+            core.setOutput('body', [notes, `Resolves #${issue.number}`].filter(Boolean).join('\n\n'));
+
+      - name: Create pull request
+        if: steps.entry.outputs.branch
+        env:
+          # A personal token lets the PR trigger the other workflows
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          PR_TITLE: ${{ github.event.issue.title }}
+          PR_BODY: ${{ steps.entry.outputs.body }}
+          PR_HEAD: ${{ steps.entry.outputs.branch }}
+          PR_BASE: ${{ steps.entry.outputs.base }}
+        run: gh pr create --repo "$GITHUB_REPOSITORY" --title "$PR_TITLE" --body "$PR_BODY" --head "$PR_HEAD" --base "$PR_BASE"
