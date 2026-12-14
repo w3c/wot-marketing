@@ -56,7 +56,7 @@ jobs:
             const affiliation = singleLine(field('Affiliation'));
             // Only libraries can have languages
             const languages = platforms.includes('Library') ? list(field('Programming languages')) : [];
-            const notes = field('Add any other context that may help reviewers.');
+            const notes = field('Add any other context that may help reviewers');
 
             if (!repoUrl) {
               return core.setFailed('The repository URL is not a valid http(s) URL.');
