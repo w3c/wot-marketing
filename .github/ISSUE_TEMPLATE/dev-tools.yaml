@@ -5,7 +5,10 @@ labels: ['issue-form']
 body:
   - type: markdown
     attributes:
-      value: Please provide details about the tool you would like us to add to the developer tools directory on the W3C WoT website.
+      value: |
+        Enter the tool name after the prefilled prefix
+
+        Please provide details about the tool you would like us to add to the developer tools directory on the W3C WoT website.
   - type: input
     attributes:
       label: Repository URL
@@ -56,9 +59,6 @@ body:
         - 'Off'
     validations:
       required: true
-  - type: input
-    attributes:
-      label: Tool name
   - type: textarea
     attributes:
       label: Description

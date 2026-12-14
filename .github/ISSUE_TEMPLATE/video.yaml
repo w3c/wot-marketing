@@ -3,12 +3,9 @@ description: Suggest a WoT-related video for the W3C WoT website
 title: '[Video]: '
 labels: ['issue-form']
 body:
-  - type: input
-    id: title
+  - type: markdown
     attributes:
-      label: Video title
-    validations:
-      required: true
+      value: Enter the video title after the prefilled prefix
 
   - type: input
     id: url

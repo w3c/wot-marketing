@@ -6,6 +6,8 @@ body:
   - type: markdown
     attributes:
       value: |
+        Enter the paper title after the prefilled prefix
+
         Please submit a research paper related to the Web of Things. Publication metadata will be fetched automatically from Crossref using its DOI.
 
   - type: input
