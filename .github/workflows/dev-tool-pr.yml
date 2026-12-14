@@ -1,12 +1,11 @@
 name: Create Dev Tool PR
 
+# Called by issue-pr.yml
 on:
-  issues:
-    types: [opened]
+  workflow_call:
 
 jobs:
   create-pr:
-    if: contains(github.event.issue.body, '### Repository URL')
     runs-on: ubuntu-latest
     permissions:
       contents: write
