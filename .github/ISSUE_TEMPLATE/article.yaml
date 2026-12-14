@@ -37,11 +37,44 @@ body:
     validations:
       required: true
 
-  - type: input
-    id: date
+  - type: dropdown
+    id: month
     attributes:
-      label: Publication date
-      placeholder: Month Year (e.g., January 2026)
+      label: Publication month
+      options:
+        - January
+        - February
+        - March
+        - April
+        - May
+        - June
+        - July
+        - August
+        - September
+        - October
+        - November
+        - December
+    validations:
+      required: true
+
+  # Add new years at the top
+  - type: dropdown
+    id: year
+    attributes:
+      label: Publication year
+      options:
+        - '2027'
+        - '2026'
+        - '2025'
+        - '2024'
+        - '2023'
+        - '2022'
+        - '2021'
+        - '2020'
+        - '2019'
+        - '2018'
+        - '2017'
+        - '2016'
     validations:
       required: true
 
