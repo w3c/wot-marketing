@@ -1,6 +1,6 @@
 name: Research Paper
 description: Submit a WoT-related research paper for the W3C WoT website
-title: '[DON\'T EDIT]'
+title: "[DON'T EDIT]"
 labels: ['issue-form']
 body:
   - type: markdown
