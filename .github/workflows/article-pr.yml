@@ -40,7 +40,7 @@ jobs:
             // Stored as YYYY-MM so the website can render it in any locale
             const date = month && /^\d{4}$/.test(year) ? `${year}-${String(month).padStart(2, '0')}` : '';
             const type = field('Article type');
-            const notes = field('Add any other context that may help reviewers.');
+            const notes = field('Add any other context that may help reviewers');
 
             let url;
             try {
