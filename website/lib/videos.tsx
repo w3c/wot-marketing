@@ -1,23 +1,23 @@
 import { Link, Typography } from '@mui/joy';
 import { StaticImageData } from 'next/image';
 
-import thumbWotExplainer from '@/public/video-previews/video-thumbnail-wot-explainer.png';
-import thumbWotEu2024 from '@/public/video-previews/video-thumbnail-wot_eu_2024.png';
-import thumbWotCgSummary from '@/public/video-previews/video-thumbnail-wot_cg_summary.png';
-import thumbTpac2020 from '@/public/video-previews/video-thumbnail-tpac-2020.png';
-import thumbGeekle from '@/public/video-previews/video-thumbnail-geekle.png';
-import thumbNodeRed from '@/public/video-previews/video-thumbnail-node-red.png';
-import thumbPfOutcomeFarm from '@/public/video-previews/video-thumbnail-pf-outcome-farm.png';
-import thumbWam from '@/public/video-previews/video-thumbnail-wam.png';
-import thumbShortIntroRobotArm from '@/public/video-previews/video-short-intro-robot-arm.png';
-import thumbWotAtIndustry24 from '@/public/video-previews/video-thumbnail-wot_at_industry24.png';
-import thumbOcx24 from '@/public/video-previews/video-thumbnail-ocx24.png';
-import thumbRiot2022 from '@/public/video-previews/video-thumbnail-riot-2022.png';
-import thumbEclipsecon2021 from '@/public/video-previews/video-thumbnail-eclipsecon2021.png';
-import thumbAsc2020 from '@/public/video-previews/video-thumbnail-asc-2020.jpg';
-import thumbSiemens from '@/public/video-previews/video-thumbnail-siemens.jpg';
-import thumbLemonbeat from '@/public/video-previews/video-thumbnail-lemonbeat.jpg';
-import thumbJeffJaffe from '@/public/video-previews/video-thumbnail-jeff-jaffe.png';
+import thumbWotExplainer from '@/public/video-previews/video-thumbnail-wot-explainer.webp';
+import thumbWotEu2024 from '@/public/video-previews/video-thumbnail-wot_eu_2024.webp';
+import thumbWotCgSummary from '@/public/video-previews/video-thumbnail-wot_cg_summary.webp';
+import thumbTpac2020 from '@/public/video-previews/video-thumbnail-tpac-2020.webp';
+import thumbGeekle from '@/public/video-previews/video-thumbnail-geekle.webp';
+import thumbNodeRed from '@/public/video-previews/video-thumbnail-node-red.webp';
+import thumbPfOutcomeFarm from '@/public/video-previews/video-thumbnail-pf-outcome-farm.webp';
+import thumbWam from '@/public/video-previews/video-thumbnail-wam.webp';
+import thumbShortIntroRobotArm from '@/public/video-previews/video-short-intro-robot-arm.webp';
+import thumbWotAtIndustry24 from '@/public/video-previews/video-thumbnail-wot_at_industry24.webp';
+import thumbOcx24 from '@/public/video-previews/video-thumbnail-ocx24.webp';
+import thumbRiot2022 from '@/public/video-previews/video-thumbnail-riot-2022.webp';
+import thumbEclipsecon2021 from '@/public/video-previews/video-thumbnail-eclipsecon2021.webp';
+import thumbAsc2020 from '@/public/video-previews/video-thumbnail-asc-2020.webp';
+import thumbSiemens from '@/public/video-previews/video-thumbnail-siemens.webp';
+import thumbLemonbeat from '@/public/video-previews/video-thumbnail-lemonbeat.webp';
+import thumbJeffJaffe from '@/public/video-previews/video-thumbnail-jeff-jaffe.webp';
 
 export interface Video {
   title: string;

@@ -1,0 +1,39 @@
+name: Create PR from Issue
+
+on:
+  issues:
+    types: [opened]
+
+# Issue form bodies start with the heading of their first field
+jobs:
+  article:
+    if: startsWith(github.event.issue.body, '### Article URL')
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: ./.github/workflows/article-pr.yml
+    secrets: inherit
+
+  dev-tool:
+    if: startsWith(github.event.issue.body, '### Repository URL')
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: ./.github/workflows/dev-tool-pr.yml
+    secrets: inherit
+
+  research-paper:
+    if: startsWith(github.event.issue.body, '### DOI')
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: ./.github/workflows/research-paper-pr.yml
+    secrets: inherit
+
+  video:
+    if: startsWith(github.event.issue.body, '### Public video URL')
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: ./.github/workflows/video-pr.yml
+    secrets: inherit

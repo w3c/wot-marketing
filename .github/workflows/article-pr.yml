@@ -1,0 +1,119 @@
+name: Create Article PR
+
+# Called by issue-pr.yml
+on:
+  workflow_call:
+
+jobs:
+  create-pr:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Add article entry on a new branch
+        id: entry
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const FILE = 'website/lib/articles.ts';
+            const TYPES = ['Article', 'Blog Post', 'News', 'Press Release', 'Social Media Post'];
+            // Must match the month dropdown options in .github/ISSUE_TEMPLATE/article.yaml
+            const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+            const { owner, repo } = context.repo;
+            const issue = context.payload.issue;
+
+            const field = (label) => {
+              const start = issue.body.indexOf(`### ${label}`);
+              if (start === -1) return '';
+              const rest = issue.body.slice(start).replace(/^.*\r?\n/, '');
+              const value = rest.split(/^### /m)[0].trim();
+              return value === '_No response_' ? '' : value;
+            };
+            const singleLine = (value) => value.replace(/\s+/g, ' ').trim();
+            // Prettier prefers the quotes that need fewer escapes
+            const quote = (value) => {
+              const escaped = value.replace(/\\/g, '\\\\');
+              const double = value.split("'").length > value.split('"').length;
+              return double ? `"${escaped.replace(/"/g, '\\"')}"` : `'${escaped.replace(/'/g, "\\'")}'`;
+            };
+
+            const title = singleLine(issue.title.replace(/^\[ARTICLE\]:/i, ''));
+            const publisher = singleLine(field('Publisher'));
+            const month = MONTHS.indexOf(field('Publication month')) + 1;
+            const year = field('Publication year');
+            // Stored as YYYY-MM so the website can render it in any locale
+            const date = month && /^\d{4}$/.test(year) ? `${year}-${String(month).padStart(2, '0')}` : '';
+            const type = field('Article type');
+            const notes = field('Add any other context that may help reviewers');
+
+            let url;
+            try {
+              url = new URL(field('Article URL'));
+            } catch {}
+            if (!url || !['http:', 'https:'].includes(url.protocol)) {
+              return core.setFailed('The article URL is not a valid http(s) URL.');
+            }
+            if (!title || !publisher || !date) {
+              return core.setFailed('The issue is missing the title, publisher or publication date.');
+            }
+
+            const base = context.payload.repository.default_branch;
+            const { data: file } = await github.rest.repos.getContent({ owner, repo, path: FILE, ref: base });
+            const lines = Buffer.from(file.content, 'base64').toString('utf8').split('\n');
+            if (lines.includes(`    url: ${quote(url.href)},`)) {
+              return core.setFailed('An article with this URL already exists.');
+            }
+
+            // Articles are ordered newest first
+            const older = lines.findIndex((line) => {
+              const match = line.match(/^    date: '(\d{4}-\d{2})',$/);
+              return match && match[1] <= date;
+            });
+            const index = older === -1 ? lines.indexOf('];') : lines.lastIndexOf('  {', older);
+            if (index === -1) {
+              return core.setFailed('The article list could not be found.');
+            }
+            lines.splice(
+              index,
+              0,
+              '  {',
+              `    title: ${quote(title)},`,
+              `    url: ${quote(url.href)},`,
+              `    type: ${quote(TYPES.includes(type) ? type : 'Article')},`,
+              `    publisher: ${quote(publisher)},`,
+              `    date: ${quote(date)},`,
+              '  },',
+            );
+
+            const branch = `article/issue-${issue.number}`;
+            const { data: ref } = await github.rest.git.getRef({ owner, repo, ref: `heads/${base}` });
+            await github.rest.git.createRef({ owner, repo, ref: `refs/heads/${branch}`, sha: ref.object.sha });
+            await github.rest.repos.createOrUpdateFileContents({
+              owner,
+              repo,
+              branch,
+              path: FILE,
+              sha: file.sha,
+              message: `Add article from #${issue.number}`,
+              content: Buffer.from(lines.join('\n')).toString('base64'),
+            });
+
+            core.setOutput('branch', branch);
+            core.setOutput('base', base);
+            core.setOutput('title', `[ARTICLE]: ${title}`);
+            core.setOutput('body', [notes, `Resolves #${issue.number}`].filter(Boolean).join('\n\n'));
+
+      - name: Create pull request
+        if: steps.entry.outputs.branch
+        env:
+          # A personal token lets the PR trigger the other workflows
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          PR_TITLE: ${{ steps.entry.outputs.title }}
+          PR_BODY: ${{ steps.entry.outputs.body }}
+          PR_HEAD: ${{ steps.entry.outputs.branch }}
+          PR_BASE: ${{ steps.entry.outputs.base }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          gh pr create --repo "$GITHUB_REPOSITORY" --title "$PR_TITLE" --body "$PR_BODY" --head "$PR_HEAD" --base "$PR_BASE"
+          gh issue edit "$ISSUE_NUMBER" --repo "$GITHUB_REPOSITORY" --title "$PR_TITLE"

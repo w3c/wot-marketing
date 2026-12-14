@@ -1,0 +1,107 @@
+name: Create Research Paper PR
+
+# Called by issue-pr.yml
+on:
+  workflow_call:
+
+jobs:
+  create-pr:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Add DOI to the input list
+        id: entry
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const fs = require('fs');
+            const FILE = 'scripts/research-papers/researchPapersInput.ts';
+            const issue = context.payload.issue;
+
+            const field = (label) => {
+              const start = issue.body.indexOf(`### ${label}`);
+              if (start === -1) return '';
+              const rest = issue.body.slice(start).replace(/^.*\r?\n/, '');
+              const value = rest.split(/^### /m)[0].trim();
+              return value === '_No response_' ? '' : value;
+            };
+
+            const doi = field('DOI').replace(/^(doi:\s*|(https?:\/\/)?(dx\.)?doi\.org\/)/i, '');
+            const notes = field('Additional notes');
+            if (!/^10\.\d{4,9}\/[-._;()/:a-z0-9]+$/i.test(doi)) {
+              return core.setFailed('The DOI is not valid.');
+            }
+
+            const source = fs.readFileSync(FILE, 'utf8');
+            if (source.toLowerCase().includes(`'${doi.toLowerCase()}'`)) {
+              return core.setFailed('A research paper with this DOI already exists.');
+            }
+            if (!source.includes('] as const;')) {
+              return core.setFailed(`Could not find the end of the list in ${FILE}.`);
+            }
+            fs.writeFileSync(FILE, source.replace('] as const;', `  '${doi}',\n] as const;`));
+
+            core.setOutput('doi', doi);
+            core.setOutput('body', [notes, `Resolves #${issue.number}`].filter(Boolean).join('\n\n'));
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Install dependencies
+        working-directory: ./scripts
+        run: npm ci
+
+      - name: Run research-papers
+        working-directory: ./scripts
+        env:
+          CROSSREF_MAILTO: ${{ secrets.CROSSREF_MAILTO }}
+        run: npm run research-papers
+
+      - name: Check the fetched metadata
+        id: paper
+        uses: actions/github-script@v8
+        env:
+          DOI: ${{ steps.entry.outputs.doi }}
+        with:
+          script: |
+            const fs = require('fs');
+            const FILE = 'scripts/research-papers/researchPapersInput.ts';
+            const { DOI } = process.env;
+
+            const source = fs.readFileSync(FILE, 'utf8');
+            const papers = JSON.parse(fs.readFileSync('website/lib/generated/researchPapers.json', 'utf8'));
+            // The script skips papers it could not fetch, which would drop them from the website
+            if (papers.length !== source.match(/^  '10\./gm).length) {
+              return core.setFailed('Could not fetch the metadata of every research paper.');
+            }
+
+            // The output keeps the input order, so the new paper is the last one
+            const title = papers.at(-1).title.replace(/\s+/g, ' ').trim();
+            fs.writeFileSync(FILE, source.replace(`  '${DOI}',\n`, `  '${DOI}', // ${title}\n`));
+            core.setOutput('title', `[Research Paper]: ${title}`);
+
+      - name: Create pull request
+        env:
+          # A personal token lets the PR trigger the other workflows
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          PR_TITLE: ${{ steps.paper.outputs.title }}
+          PR_BODY: ${{ steps.entry.outputs.body }}
+          PR_HEAD: research-paper/issue-${{ github.event.issue.number }}
+          PR_BASE: ${{ github.event.repository.default_branch }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git switch -c "$PR_HEAD"
+          git add scripts/research-papers/researchPapersInput.ts website/lib/generated/researchPapers.json
+          git commit -m "Add research paper from #$ISSUE_NUMBER"
+          git push origin "$PR_HEAD"
+          gh pr create --title "$PR_TITLE" --body "$PR_BODY" --head "$PR_HEAD" --base "$PR_BASE"
+          gh issue edit "$ISSUE_NUMBER" --title "$PR_TITLE"

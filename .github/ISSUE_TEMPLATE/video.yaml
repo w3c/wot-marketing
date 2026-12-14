@@ -1,0 +1,44 @@
+name: Video
+description: Suggest a WoT-related video for the W3C WoT website
+labels: ['issue-form']
+body:
+  - type: markdown
+    attributes:
+      value: Enter the video title as the issue title
+
+  - type: input
+    id: url
+    attributes:
+      label: Public video URL
+      description: Currently, only YouTube videos are supported
+      placeholder: https://www.youtube.com/watch?v=...
+    validations:
+      required: true
+
+  # Must match the section titles in website/lib/videos.tsx
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - Introduction
+        - Tutorials
+        - Interviews, Meetings, Conferences
+    validations:
+      required: true
+
+  - type: upload
+    id: preview
+    attributes:
+      label: Preview image (optional)
+      description: Attach a PNG, JPEG, or WebP image up to 10 MB. Leave this blank to use the default YouTube preview.
+    validations:
+      required: false
+      accept: '.png,.jpg,.jpeg,.webp'
+
+  - type: textarea
+    id: context
+    attributes:
+      label: How does the video relate to W3C Web of Things?
+    validations:
+      required: true
