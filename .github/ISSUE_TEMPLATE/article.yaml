@@ -1,11 +1,10 @@
 name: Article
 description: Submit a WoT-related article for the W3C WoT website
-title: '[ARTICLE]: '
 labels: ['issue-form']
 body:
   - type: markdown
     attributes:
-      value: Enter the article title after the prefilled prefix
+      value: Enter the article title
 
   - type: input
     id: url

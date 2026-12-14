@@ -1,6 +1,5 @@
 name: Developer Tools
 description: Submit a developer tool for the W3C WoT website
-title: '[Dev Tool]: '
 labels: ['issue-form']
 body:
   - type: markdown
@@ -8,7 +7,7 @@ body:
       value: |
         Optional fields left empty are fetched from the repository each week, and the values you provide override the fetched data. Currently, only GitHub and GitLab repositories are supported.
 
-        To take the tool name from the repository automatically, leave the prefilled title unchanged. If you enter a name after the prefix, it overrides the tool name.
+        To take the tool name from the repository automatically, set the title as `-`. If you enter a name, it overrides the tool name from the repository.
   - type: input
     attributes:
       label: Repository URL

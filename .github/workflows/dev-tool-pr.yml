@@ -82,7 +82,8 @@ jobs:
             // Must match a subgroup name in scripts/dev-tools/devToolsInput.ts
             const category = field('Category');
             const platforms = list(field('Platforms')).filter((platform) => PLATFORMS.includes(platform));
-            const name = singleLine(issue.title.replace(/^\[Dev Tool\]:/i, ''));
+            // A title of `-` takes the tool name from the repository
+            const name = singleLine(issue.title.replace(/^\[Dev Tool\]:/i, '')).replace(/^-$/, '');
             const description = singleLine(field('Description')).replace(/\.$/, '');
             const affiliation = singleLine(field('Affiliation'));
             // Only libraries can have languages
@@ -138,7 +139,6 @@ jobs:
 
             const label = name || repoUrl.pathname.split('/').filter(Boolean).pop() || repoUrl.host;
             core.setOutput('title', `[Dev Tool]: ${label}`);
-            core.setOutput('rename-issue', !name);
             core.setOutput('body', [notes, `Resolves #${issue.number}`].filter(Boolean).join('\n\n'));
 
       - name: Setup Node.js
@@ -167,7 +167,6 @@ jobs:
           PR_HEAD: dev-tool/issue-${{ github.event.issue.number }}
           PR_BASE: ${{ github.event.repository.default_branch }}
           ISSUE_NUMBER: ${{ github.event.issue.number }}
-          RENAME_ISSUE: ${{ steps.entry.outputs.rename-issue }}
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email 'github-actions[bot]@users.noreply.github.com'
@@ -176,6 +175,4 @@ jobs:
           git commit -m "Add dev tool from #$ISSUE_NUMBER"
           git push origin "$PR_HEAD"
           gh pr create --title "$PR_TITLE" --body "$PR_BODY" --head "$PR_HEAD" --base "$PR_BASE"
-          if [ "$RENAME_ISSUE" = 'true' ]; then
-            gh issue edit "$ISSUE_NUMBER" --title "$PR_TITLE"
-          fi
+          gh issue edit "$ISSUE_NUMBER" --title "$PR_TITLE"
