@@ -14,12 +14,17 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Install thumbnail converter
+        run: npm install --prefix "$RUNNER_TEMP/video-image-tools" --no-audit --no-fund sharp@0.34.5
+
       - name: Add video entry
         id: entry
         uses: actions/github-script@v8
         with:
           script: |
             const fs = require('fs');
+            const path = require('node:path');
+            const sharp = require(path.join(process.env.RUNNER_TEMP, 'video-image-tools/node_modules/sharp'));
             const FILE = 'website/lib/videos.tsx';
             const issue = context.payload.issue;
 
@@ -36,6 +41,7 @@ jobs:
             const title = singleLine(issue.title.replace(/^\[Video\]:/i, ''));
             // Must match a section title in website/lib/videos.tsx
             const category = field('Category');
+            const preview = field('Preview image (optional)');
             const notes = field('How does the video relate to W3C Web of Things?');
 
             let id;
@@ -64,19 +70,56 @@ jobs:
             }
 
             let thumbnail;
-            for (const size of ['maxresdefault', 'hqdefault']) {
-              const response = await fetch(`https://i.ytimg.com/vi/${id}/${size}.jpg`);
-              if (response.ok) {
-                thumbnail = Buffer.from(await response.arrayBuffer());
-                break;
+            try {
+              if (preview) {
+                const attachment = preview.match(/https:\/\/github\.com\/user-attachments\/assets\/([\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12})(?=[\s)>\]]|$)/i);
+                if (!attachment) {
+                  return core.setFailed('Attach the preview image directly using the issue form.');
+                }
+                const response = await fetch(`https://github.com/user-attachments/assets/${attachment[1]}`, {
+                  signal: AbortSignal.timeout(30_000),
+                });
+                if (!response.ok || !response.body) {
+                  return core.setFailed('Could not download the attached preview image.');
+                }
+                const chunks = [];
+                let bytes = 0;
+                for await (const chunk of response.body) {
+                  bytes += chunk.length;
+                  if (bytes > 10 * 1024 * 1024) {
+                    return core.setFailed('The attached preview image exceeds 10 MB.');
+                  }
+                  chunks.push(chunk);
+                }
+                thumbnail = Buffer.concat(chunks);
+              } else {
+                // Small 4:3 sizes; the letterbox bars are cropped by the 16:9 video card
+                for (const size of ['sddefault', 'hqdefault']) {
+                  const response = await fetch(`https://i.ytimg.com/vi/${id}/${size}.jpg`);
+                  if (response.ok) {
+                    thumbnail = Buffer.from(await response.arrayBuffer());
+                    break;
+                  }
+                }
               }
-            }
-            if (!thumbnail) {
-              return core.setFailed('Could not fetch the video thumbnail.');
+              if (!thumbnail) {
+                return core.setFailed('Could not fetch the video thumbnail.');
+              }
+              const image = sharp(thumbnail, { limitInputPixels: 25_000_000 });
+              const { format } = await image.metadata();
+              if (!['png', 'jpeg', 'webp'].includes(format)) {
+                return core.setFailed('The preview image must be PNG, JPEG, or WebP.');
+              }
+              thumbnail = await image.autoOrient()
+                .resize({ width: 640, height: 640, fit: 'inside', withoutEnlargement: true })
+                .webp({ quality: 75 })
+                .toBuffer();
+            } catch (error) {
+              return core.setFailed(`Could not prepare the video thumbnail: ${error.message}`);
             }
 
             const thumbnailName = `thumbIssue${issue.number}`;
-            const thumbnailFile = `video-previews/video-thumbnail-issue-${issue.number}.jpg`;
+            const thumbnailFile = `video-previews/video-thumbnail-issue-${issue.number}.webp`;
             fs.writeFileSync(`website/public/${thumbnailFile}`, thumbnail);
 
             // New videos are listed first in their section
