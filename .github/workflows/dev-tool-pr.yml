@@ -24,6 +24,34 @@ jobs:
             const FILE = 'scripts/dev-tools/devToolsInput.ts';
             // Must match ToolPlatform in scripts/dev-tools/types.ts
             const PLATFORMS = ['Application', 'Browser', 'Library', 'IDE Extension', 'CLI', 'Service'];
+            // The dropdown options of the issue form are the standard language names
+            const LANGUAGES = fs
+              .readFileSync('.github/ISSUE_TEMPLATE/dev-tools.yaml', 'utf8')
+              .split('label: Programming languages')[1]
+              .split('- type:')[0]
+              .match(/^ {8}- .+$/gm)
+              .map((line) => line.trim().slice(2));
+            const LANGUAGE_ALIASES = new Map([
+              ['js', 'JavaScript'],
+              ['node', 'JavaScript'],
+              ['nodejs', 'JavaScript'],
+              ['node.js', 'JavaScript'],
+              ['ts', 'TypeScript'],
+              ['py', 'Python'],
+              ['golang', 'Go'],
+              ['csharp', 'C#'],
+              ['c sharp', 'C#'],
+              ['cpp', 'C++'],
+              ['objc', 'Objective-C'],
+              ['objective c', 'Objective-C'],
+              ['rb', 'Ruby'],
+              ['rs', 'Rust'],
+              ['kt', 'Kotlin'],
+              ['sh', 'Shell'],
+              ['bash', 'Shell'],
+              ['vb', 'Visual Basic'],
+              ['wasm', 'WebAssembly'],
+            ]);
             const issue = context.payload.issue;
 
             const field = (label) => {
@@ -36,6 +64,10 @@ jobs:
             const singleLine = (value) => value.replace(/\s+/g, ' ').trim();
             const quote = (value) => `'${value.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
             const list = (value) => value.split(',').map(singleLine).filter(Boolean);
+            const standardize = (language) => {
+              const key = language.toLowerCase();
+              return LANGUAGE_ALIASES.get(key) || LANGUAGES.find((known) => known.toLowerCase() === key) || language;
+            };
             const parseUrl = (value) => {
               try {
                 const url = new URL(value);
@@ -55,7 +87,9 @@ jobs:
             const description = singleLine(field('Description')).replace(/\.$/, '');
             const affiliation = singleLine(field('Affiliation'));
             // Only libraries can have languages
-            const languages = platforms.includes('Library') ? list(field('Programming languages')) : [];
+            const languages = platforms.includes('Library')
+              ? [...new Set(list(`${field('Programming languages')},${field('Other programming languages')}`).map(standardize))]
+              : [];
             const notes = field('Add any other context that may help reviewers');
 
             if (!repoUrl) {
