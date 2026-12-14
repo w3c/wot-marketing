@@ -11,7 +11,7 @@ body:
     id: url
     attributes:
       label: Public video URL
-      description: Currently, only YouTube videos are supported.
+      description: Currently, only YouTube videos are supported
       placeholder: https://www.youtube.com/watch?v=...
     validations:
       required: true
