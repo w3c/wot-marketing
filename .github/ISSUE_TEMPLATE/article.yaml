@@ -1,6 +1,6 @@
 name: Article
 description: Submit a WoT-related article for the W3C WoT website
-title: '[Article]: '
+title: '[ARTICLE]: '
 labels: ['issue-form']
 body:
   - type: markdown

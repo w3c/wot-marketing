@@ -1,0 +1,58 @@
+name: Set Article Titles
+
+on:
+  issues:
+    types: [opened, edited]
+  pull_request_target:
+    types: [opened, edited, reopened]
+
+jobs:
+  set-title:
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/github-script@v8
+        with:
+          script: |
+            function articleTitle(body) {
+              if (!/^### Article URL\r?$/m.test(body ?? '')) return;
+              const title = body.match(/^### Article title\r?\n\r?\n([^\r\n]+)/m)?.[1].trim();
+              if (title) return `[ARTICLE]: ${title}`;
+            }
+
+            const { owner, repo } = context.repo;
+            const { issue, pull_request: pullRequest } = context.payload;
+
+            if (issue) {
+              const title = articleTitle(issue.body);
+              if (title && title !== issue.title) {
+                await github.rest.issues.update({ owner, repo, issue_number: issue.number, title });
+              }
+              return;
+            }
+
+            const { repository } = await github.graphql(`
+              query($owner: String!, $repo: String!, $number: Int!) {
+                repository(owner: $owner, name: $repo) {
+                  pullRequest(number: $number) {
+                    closingIssuesReferences(first: 100) {
+                      nodes { body repository { nameWithOwner } }
+                      pageInfo { hasNextPage }
+                    }
+                  }
+                }
+              }
+            `, { owner, repo, number: pullRequest.number });
+
+            const { nodes, pageInfo } = repository.pullRequest.closingIssuesReferences;
+            if (pageInfo.hasNextPage) return;
+            const titles = nodes
+              .filter(linkedIssue => linkedIssue.repository.nameWithOwner === `${owner}/${repo}`)
+              .map(linkedIssue => articleTitle(linkedIssue.body))
+              .filter(Boolean);
+
+            if (titles.length === 1 && titles[0] !== pullRequest.title) {
+              await github.rest.pulls.update({ owner, repo, pull_number: pullRequest.number, title: titles[0] });
+            }
