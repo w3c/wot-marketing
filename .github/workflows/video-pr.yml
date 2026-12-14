@@ -1,0 +1,115 @@
+name: Create Video PR
+
+on:
+  issues:
+    types: [opened]
+
+jobs:
+  create-pr:
+    if: contains(github.event.issue.body, '### Public video URL')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Add video entry
+        id: entry
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const fs = require('fs');
+            const FILE = 'website/lib/videos.tsx';
+            const issue = context.payload.issue;
+
+            const field = (label) => {
+              const start = issue.body.indexOf(`### ${label}`);
+              if (start === -1) return '';
+              const rest = issue.body.slice(start).replace(/^.*\r?\n/, '');
+              const value = rest.split(/^### /m)[0].trim();
+              return value === '_No response_' ? '' : value;
+            };
+            const singleLine = (value) => value.replace(/\s+/g, ' ').trim();
+            const quote = (value) => `'${value.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
+
+            const title = singleLine(field('Video title'));
+            // Must match a section title in website/lib/videos.tsx
+            const category = field('Category');
+            const notes = field('How does the video relate to W3C Web of Things?');
+
+            let id;
+            try {
+              const url = new URL(field('Public video URL'));
+              const host = url.hostname.replace(/^(www|m)\./, '');
+              if (host === 'youtu.be') id = url.pathname.slice(1);
+              if (host === 'youtube.com' && url.pathname === '/watch') id = url.searchParams.get('v');
+            } catch {}
+            if (!/^[\w-]{11}$/.test(id ?? '')) {
+              return core.setFailed('The video URL is not a valid YouTube video URL.');
+            }
+            if (!title) {
+              return core.setFailed('The issue is missing the video title.');
+            }
+
+            const lines = fs.readFileSync(FILE, 'utf8').split('\n');
+            if (lines.some((line) => line.includes(`v=${id}`))) {
+              return core.setFailed('A video with this URL already exists.');
+            }
+            const lastImport = lines.findLastIndex((line) => line.startsWith('import thumb'));
+            const section = lines.indexOf(`    title: ${quote(category)},`);
+            const videos = section === -1 ? -1 : lines.indexOf('    videos: [', section);
+            if (lastImport === -1 || videos === -1) {
+              return core.setFailed('The video category is unknown.');
+            }
+
+            let thumbnail;
+            for (const size of ['maxresdefault', 'hqdefault']) {
+              const response = await fetch(`https://i.ytimg.com/vi/${id}/${size}.jpg`);
+              if (response.ok) {
+                thumbnail = Buffer.from(await response.arrayBuffer());
+                break;
+              }
+            }
+            if (!thumbnail) {
+              return core.setFailed('Could not fetch the video thumbnail.');
+            }
+
+            const thumbnailName = `thumbIssue${issue.number}`;
+            const thumbnailFile = `video-previews/video-thumbnail-issue-${issue.number}.jpg`;
+            fs.writeFileSync(`website/public/${thumbnailFile}`, thumbnail);
+
+            // New videos are listed first in their section
+            lines.splice(
+              videos + 1,
+              0,
+              '      {',
+              `        title: ${quote(title)},`,
+              `        url: 'https://www.youtube.com/watch?v=${id}',`,
+              `        thumbnail: ${thumbnailName},`,
+              '      },'
+            );
+            lines.splice(lastImport + 1, 0, `import ${thumbnailName} from '@/public/${thumbnailFile}';`);
+            fs.writeFileSync(FILE, lines.join('\n'));
+
+            core.setOutput('title', `[Video]: ${title}`);
+            core.setOutput('body', [notes, `Resolves #${issue.number}`].filter(Boolean).join('\n\n'));
+
+      - name: Create pull request
+        env:
+          # A personal token lets the PR trigger the other workflows
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          PR_TITLE: ${{ steps.entry.outputs.title }}
+          PR_BODY: ${{ steps.entry.outputs.body }}
+          PR_HEAD: video/issue-${{ github.event.issue.number }}
+          PR_BASE: ${{ github.event.repository.default_branch }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git switch -c "$PR_HEAD"
+          git add website/lib/videos.tsx website/public/video-previews
+          git commit -m "Add video from #$ISSUE_NUMBER"
+          git push origin "$PR_HEAD"
+          gh pr create --title "$PR_TITLE" --body "$PR_BODY" --head "$PR_HEAD" --base "$PR_BASE"

@@ -12,6 +12,36 @@ body:
       placeholder: https://github.com/organization/project-name
     validations:
       required: true
+  # Must match the subgroup names in scripts/dev-tools/devToolsInput.ts
+  - type: dropdown
+    attributes:
+      label: Category
+      options:
+        - Editing and Validation
+        - Runtimes for TD Exposers
+        - Runtimes for TD Consumers
+        - TD Directories
+        - Development Environments and UIs
+        - WoT Software and Middleware
+        - Online Things
+        - Other Tooling
+    validations:
+      required: true
+  # Must match ToolPlatform in scripts/dev-tools/types.ts
+  - type: dropdown
+    attributes:
+      label: Platforms
+      description: Select every platform the tool runs on.
+      multiple: true
+      options:
+        - Application
+        - Browser
+        - Library
+        - IDE Extension
+        - CLI
+        - Service
+    validations:
+      required: true
   - type: input
     attributes:
       label: Affiliation
@@ -19,7 +49,7 @@ body:
   - type: dropdown
     attributes:
       label: Automatically fetch data
-      description: When enabled, tool details are fetched from the repository each week, so the fields below are optional. You can still provide values to override specific details. Currently, only GitHub and GitLab repositories are supported.
+      description: When enabled, tool details are fetched from the repository each week, so the fields below are optional. You can still provide values to override specific details. Currently, only GitHub and GitLab repositories are supported. Otherwise, the tool name and description are required.
       default: 0
       options:
         - On
@@ -35,7 +65,7 @@ body:
   - type: input
     attributes:
       label: Programming languages
-      description: List the programming languages the tool supports, separated by commas.
+      description: List the programming languages the tool supports, separated by commas. Only used for libraries.
   - type: input
     attributes:
       label: Homepage URL
