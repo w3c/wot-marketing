@@ -51,7 +51,7 @@ jobs:
             // Must match a subgroup name in scripts/dev-tools/devToolsInput.ts
             const category = field('Category');
             const platforms = list(field('Platforms')).filter((platform) => PLATFORMS.includes(platform));
-            const name = singleLine(field('Tool name'));
+            const name = singleLine(issue.title.replace(/^\[Dev Tool\]:/i, ''));
             const description = singleLine(field('Description')).replace(/\.$/, '');
             const affiliation = singleLine(field('Affiliation'));
             // Only libraries can have languages

@@ -34,7 +34,7 @@ jobs:
             const singleLine = (value) => value.replace(/\s+/g, ' ').trim();
             const quote = (value) => `'${value.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
 
-            const title = singleLine(field('Video title'));
+            const title = singleLine(issue.title.replace(/^\[Video\]:/i, ''));
             // Must match a section title in website/lib/videos.tsx
             const category = field('Category');
             const notes = field('How does the video relate to W3C Web of Things?');
