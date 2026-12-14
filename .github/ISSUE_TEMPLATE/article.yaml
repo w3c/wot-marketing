@@ -1,18 +1,11 @@
 name: Article
 description: Submit a WoT-related article for the W3C WoT website
-title: '[ARTICLE]: '
+title: '[ARTICLE]:'
 labels: ['issue-form']
 body:
   - type: markdown
     attributes:
-      value: Please provide details about the article you would like us to add to the W3C WoT website.
-  - type: input
-    id: title
-    attributes:
-      label: Article title
-      placeholder: W3C Web of Things in practice
-    validations:
-      required: true
+      value: Enter the article title after the prefilled prefix in **Add a title**.
 
   - type: input
     id: url
