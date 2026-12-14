@@ -101,10 +101,13 @@ jobs:
             if (!platforms.length) {
               return core.setFailed('The issue is missing the platforms.');
             }
+            // Languages only apply to libraries
+            const complete =
+              name && description && affiliation && homepageUrl && (languages.length || !platforms.includes('Library'));
             // The script can only fetch data from GitHub and GitLab
-            const ignoreFetch = field('Automatically fetch data') === 'Off' || !/github|gitlab/.test(repoUrl.host);
+            const ignoreFetch = complete || !/github|gitlab/.test(repoUrl.host);
             if (ignoreFetch && (!name || !description)) {
-              return core.setFailed('The tool name and description are required when the data is not fetched automatically.');
+              return core.setFailed('The tool name and description are required for repositories that are not hosted on GitHub or GitLab.');
             }
 
             const lines = fs.readFileSync(FILE, 'utf8').split('\n');

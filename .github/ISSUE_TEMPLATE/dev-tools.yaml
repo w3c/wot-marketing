@@ -47,16 +47,10 @@ body:
     attributes:
       label: Affiliation
       description: The organization, company, institution, or group affiliated with the tool
-  - type: dropdown
+  - type: markdown
     attributes:
-      label: Automatically fetch data
-      description: When enabled, tool details are fetched from the repository each week, so the fields below are optional. You can still provide values to override specific details. Currently, only GitHub and GitLab repositories are supported. Otherwise, the tool name and description are required.
-      default: 0
-      options:
-        - 'On'
-        - 'Off'
-    validations:
-      required: true
+      value: |
+        Fields left empty are fetched from the repository each week, and the values you provide override the fetched data. Currently, only GitHub and GitLab repositories are supported.
   - type: textarea
     attributes:
       label: Description
