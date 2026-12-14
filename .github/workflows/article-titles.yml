@@ -16,17 +16,18 @@ jobs:
       - uses: actions/github-script@v8
         with:
           script: |
-            function articleTitle(body) {
+            function articleTitle({ body, title: issueTitle }) {
               if (!/^### Article URL\r?$/m.test(body ?? '')) return;
-              const title = body.match(/^### Article title\r?\n\r?\n([^\r\n]+)/m)?.[1].trim();
-              if (title) return `[ARTICLE]: ${title}`;
+              const title = issueTitle.replace(/^\[ARTICLE\]:/i, '').trim()
+                || body.match(/^### Article title\r?\n\r?\n([^\r\n]+)/m)?.[1].trim();
+              if (title) return `[ARTICLE]:${title}`;
             }
 
             const { owner, repo } = context.repo;
             const { issue, pull_request: pullRequest } = context.payload;
 
             if (issue) {
-              const title = articleTitle(issue.body);
+              const title = articleTitle(issue);
               if (title && title !== issue.title) {
                 await github.rest.issues.update({ owner, repo, issue_number: issue.number, title });
               }
@@ -38,7 +39,7 @@ jobs:
                 repository(owner: $owner, name: $repo) {
                   pullRequest(number: $number) {
                     closingIssuesReferences(first: 100) {
-                      nodes { body repository { nameWithOwner } }
+                      nodes { title body repository { nameWithOwner } }
                       pageInfo { hasNextPage }
                     }
                   }
@@ -50,7 +51,7 @@ jobs:
             if (pageInfo.hasNextPage) return;
             const titles = nodes
               .filter(linkedIssue => linkedIssue.repository.nameWithOwner === `${owner}/${repo}`)
-              .map(linkedIssue => articleTitle(linkedIssue.body))
+              .map(articleTitle)
               .filter(Boolean);
 
             if (titles.length === 1 && titles[0] !== pullRequest.title) {
