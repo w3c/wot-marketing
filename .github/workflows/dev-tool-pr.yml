@@ -1,0 +1,178 @@
+name: Create Dev Tool PR
+
+# Called by issue-pr.yml
+on:
+  workflow_call:
+
+jobs:
+  create-pr:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Add tool to the input list
+        id: entry
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const fs = require('fs');
+            const FILE = 'scripts/dev-tools/devToolsInput.ts';
+            // Must match ToolPlatform in scripts/dev-tools/types.ts
+            const PLATFORMS = ['Application', 'Browser', 'Library', 'IDE Extension', 'CLI', 'Service'];
+            // The dropdown options of the issue form are the standard language names
+            const LANGUAGES = fs
+              .readFileSync('.github/ISSUE_TEMPLATE/dev-tools.yaml', 'utf8')
+              .split('label: Programming languages')[1]
+              .split('- type:')[0]
+              .match(/^ {8}- .+$/gm)
+              .map((line) => line.trim().slice(2));
+            const LANGUAGE_ALIASES = new Map([
+              ['js', 'JavaScript'],
+              ['node', 'JavaScript'],
+              ['nodejs', 'JavaScript'],
+              ['node.js', 'JavaScript'],
+              ['ts', 'TypeScript'],
+              ['py', 'Python'],
+              ['golang', 'Go'],
+              ['csharp', 'C#'],
+              ['c sharp', 'C#'],
+              ['cpp', 'C++'],
+              ['objc', 'Objective-C'],
+              ['objective c', 'Objective-C'],
+              ['rb', 'Ruby'],
+              ['rs', 'Rust'],
+              ['kt', 'Kotlin'],
+              ['sh', 'Shell'],
+              ['bash', 'Shell'],
+              ['vb', 'Visual Basic'],
+              ['wasm', 'WebAssembly'],
+            ]);
+            const issue = context.payload.issue;
+
+            const field = (label) => {
+              const start = issue.body.indexOf(`### ${label}`);
+              if (start === -1) return '';
+              const rest = issue.body.slice(start).replace(/^.*\r?\n/, '');
+              const value = rest.split(/^### /m)[0].trim();
+              return value === '_No response_' ? '' : value;
+            };
+            const singleLine = (value) => value.replace(/\s+/g, ' ').trim();
+            const quote = (value) => `'${value.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
+            const list = (value) => value.split(',').map(singleLine).filter(Boolean);
+            const standardize = (language) => {
+              const key = language.toLowerCase();
+              return LANGUAGE_ALIASES.get(key) || LANGUAGES.find((known) => known.toLowerCase() === key) || language;
+            };
+            const parseUrl = (value) => {
+              try {
+                const url = new URL(value);
+                return ['http:', 'https:'].includes(url.protocol) ? url : null;
+              } catch {
+                return null;
+              }
+            };
+
+            const repoUrl = parseUrl(field('Repository URL'));
+            const homepage = field('Homepage URL');
+            const homepageUrl = parseUrl(homepage);
+            // Must match a subgroup name in scripts/dev-tools/devToolsInput.ts
+            const category = field('Category');
+            const platforms = list(field('Platforms')).filter((platform) => PLATFORMS.includes(platform));
+            // A title of `-` takes the tool name from the repository
+            const name = singleLine(issue.title.replace(/^\[Dev Tool\]:/i, '')).replace(/^-$/, '');
+            const description = singleLine(field('Description')).replace(/\.$/, '');
+            const affiliation = singleLine(field('Affiliation'));
+            // Only libraries can have languages
+            const languages = platforms.includes('Library')
+              ? [...new Set(list(`${field('Programming languages')},${field('Other programming languages')}`).map(standardize))]
+              : [];
+            const notes = field('Add any other context that may help reviewers');
+
+            if (!repoUrl) {
+              return core.setFailed('The repository URL is not a valid http(s) URL.');
+            }
+            if (homepage && !homepageUrl) {
+              return core.setFailed('The homepage URL is not a valid http(s) URL.');
+            }
+            if (!platforms.length) {
+              return core.setFailed('The issue is missing the platforms.');
+            }
+            // Languages only apply to libraries
+            const complete =
+              name && description && affiliation && homepageUrl && (languages.length || !platforms.includes('Library'));
+            // The script can only fetch data from GitHub and GitLab
+            const ignoreFetch = complete || !/github|gitlab/.test(repoUrl.host);
+            if (ignoreFetch && (!name || !description)) {
+              return core.setFailed('The tool name and description are required for repositories that are not hosted on GitHub or GitLab.');
+            }
+
+            const lines = fs.readFileSync(FILE, 'utf8').split('\n');
+            const start = lines.indexOf(`    ${quote(category)}: {`);
+            const end = start === -1 ? -1 : lines.indexOf('      ],', start);
+            if (end === -1) {
+              return core.setFailed('The tool category is unknown.');
+            }
+            const repo = repoUrl.href.replace(/\/+$/, '');
+            const existing = [quote(repo), quote(`${repo}/`)].map((value) => value.toLowerCase());
+            if (lines.slice(start, end).some((line) => existing.some((value) => line.toLowerCase().includes(value)))) {
+              return core.setFailed('A tool with this repository URL already exists in this category.');
+            }
+
+            // Tools that are not fetched need every property to be set
+            const properties = [
+              name && `name: ${quote(name)}`,
+              description && `description: ${quote(description)}`,
+              `repoUrl: ${quote(repo)}`,
+              homepageUrl ? `homepageUrl: ${quote(homepageUrl.href)}` : ignoreFetch && 'homepageUrl: null',
+              `platforms: [${platforms.map(quote).join(', ')}]`,
+              affiliation ? `affiliation: ${quote(affiliation)}` : ignoreFetch && 'affiliation: null',
+              (languages.length || ignoreFetch) && `languages: [${languages.map(quote).join(', ')}]`,
+              ignoreFetch && 'ignoreFetch: true',
+              ignoreFetch && 'lastUpdated: null',
+            ].filter(Boolean);
+            lines.splice(end, 0, '        {', ...properties.map((property) => `          ${property},`), '        },');
+            fs.writeFileSync(FILE, lines.join('\n'));
+
+            const label = name || repoUrl.pathname.split('/').filter(Boolean).pop() || repoUrl.host;
+            core.setOutput('title', `[Dev Tool]: ${label}`);
+            core.setOutput('body', [notes, `Resolves #${issue.number}`].filter(Boolean).join('\n\n'));
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Install dependencies
+        working-directory: ./scripts
+        run: npm ci
+
+      # Fails if the tool data is incomplete or cannot be fetched
+      - name: Run dev-tools
+        working-directory: ./scripts
+        env:
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          GITLAB_TOKEN: ${{ secrets.GITLAB_TOKEN }}
+        run: npm run dev-tools
+
+      - name: Create pull request
+        env:
+          # A personal token lets the PR trigger the other workflows
+          GH_TOKEN: ${{ secrets.GH_TOKEN }}
+          PR_TITLE: ${{ steps.entry.outputs.title }}
+          PR_BODY: ${{ steps.entry.outputs.body }}
+          PR_HEAD: dev-tool/issue-${{ github.event.issue.number }}
+          PR_BASE: ${{ github.event.repository.default_branch }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email 'github-actions[bot]@users.noreply.github.com'
+          git switch -c "$PR_HEAD"
+          git add scripts/dev-tools/devToolsInput.ts website/lib/generated/devToolsOutput.json
+          git commit -m "Add dev tool from #$ISSUE_NUMBER"
+          git push origin "$PR_HEAD"
+          gh pr create --title "$PR_TITLE" --body "$PR_BODY" --head "$PR_HEAD" --base "$PR_BASE"
+          gh issue edit "$ISSUE_NUMBER" --title "$PR_TITLE"

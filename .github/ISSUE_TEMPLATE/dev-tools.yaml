@@ -1,0 +1,121 @@
+name: Developer Tools
+description: Submit a developer tool for the W3C WoT website
+labels: ['issue-form']
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Optional fields left empty are fetched from the repository each week, and the values you provide override the fetched data. Currently, only GitHub and GitLab repositories are supported.
+
+        To take the tool name from the repository automatically, set the title as `-`. If you enter a name, it overrides the tool name from the repository.
+  - type: input
+    attributes:
+      label: Repository URL
+      placeholder: https://github.com/organization/project-name
+    validations:
+      required: true
+  # Must match the subgroup names in scripts/dev-tools/devToolsInput.ts
+  - type: dropdown
+    attributes:
+      label: Category
+      options:
+        - Editing and Validation
+        - Runtimes for TD Exposers
+        - Runtimes for TD Consumers
+        - TD Directories
+        - Development Environments and UIs
+        - WoT Software and Middleware
+        - Online Things
+        - Other Tooling
+    validations:
+      required: true
+  # Must match ToolPlatform in scripts/dev-tools/types.ts
+  - type: dropdown
+    attributes:
+      label: Platforms
+      description: Select every platform the tool runs on
+      multiple: true
+      options:
+        - Application
+        - Browser
+        - Library
+        - IDE Extension
+        - CLI
+        - Service
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Affiliation
+      description: The organization, company, institution, or group affiliated with the tool
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Description
+  - type: dropdown
+    attributes:
+      label: Programming languages
+      description: Select every programming language the tool supports. Only used for libraries.
+      multiple: true
+      options:
+        - Ada
+        - Assembly
+        - C
+        - C#
+        - C++
+        - Clojure
+        - COBOL
+        - Crystal
+        - D
+        - Dart
+        - Delphi
+        - Elixir
+        - Elm
+        - Erlang
+        - F#
+        - Fortran
+        - Go
+        - Groovy
+        - Haskell
+        - Java
+        - JavaScript
+        - Julia
+        - Kotlin
+        - Lisp
+        - Lua
+        - MATLAB
+        - Nim
+        - Objective-C
+        - OCaml
+        - Pascal
+        - Perl
+        - PHP
+        - PowerShell
+        - Prolog
+        - Python
+        - R
+        - Ruby
+        - Rust
+        - Scala
+        - Scheme
+        - Shell
+        - Smalltalk
+        - Solidity
+        - Swift
+        - Tcl
+        - TypeScript
+        - Visual Basic
+        - WebAssembly
+        - Zig
+  - type: input
+    attributes:
+      label: Other programming languages
+      description: List any languages missing from the list above, separated by commas. Only used for libraries.
+  - type: input
+    attributes:
+      label: Homepage URL
+  - type: textarea
+    id: notes
+    attributes:
+      label: Add any other context that may help reviewers

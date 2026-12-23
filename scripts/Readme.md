@@ -29,7 +29,7 @@ Generates `website/lib/generated/researchPapers.json`, the list of research pape
 - Reads the curated paper list (title → DOI) from [research-papers/researchPapersInput.ts](research-papers/researchPapersInput.ts).
 - For each DOI, fetches publication metadata from the [Crossref API](https://api.crossref.org/works).
 
-> Unlike `dev-tools` and `member-organizations`, this script is **not** run periodically/automatically. The relevant research papers change infrequently, so the list is maintained by hand and the script is run manually only when new papers need to be added. To add a paper, insert a new entry in [research-papers/researchPapersInput.ts](research-papers/researchPapersInput.ts) and run `npm run research-papers`.
+> Unlike `dev-tools` and `member-organizations`, this script is **not** run periodically. It runs when a research paper issue is opened (see [Automation](#automation)). To add a paper by hand, insert a new entry in [research-papers/researchPapersInput.ts](research-papers/researchPapersInput.ts) and run `npm run research-papers`.
 
 ## Setup
 
@@ -75,8 +75,17 @@ The scripts are run via [tsx](https://github.com/privatenumber/tsx), so no build
 
 ## Automation
 
-The `dev-tools` and `member-organizations` scripts run automatically through the [Weekly Script Updates](../.github/workflows/scripts.yml) GitHub workflow (scheduled weekly, or triggered manually via `workflow_dispatch`). The `research-papers` script is excluded from this automation and is run manually on demand. The workflow:
+The `dev-tools` and `member-organizations` scripts run automatically through the [Weekly Script Updates](../.github/workflows/scripts.yml) GitHub workflow (scheduled weekly, or triggered manually via `workflow_dispatch`). The `research-papers` script is excluded from this automation. The workflow:
 
 1. Runs both scripts.
 2. Commits directly to `main` if only `lastUpdated` fields changed.
 3. Otherwise opens a pull request labeled `automated` for review.
+
+Issues opened with the issue forms also create a pull request with the ready changes:
+
+| Issue form      | Workflow                                                               | Changes                                                             |
+| --------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Developer Tools | [Create Dev Tool PR](../.github/workflows/dev-tool-pr.yml)             | Adds the tool to `devToolsInput.ts` and runs `dev-tools`            |
+| Research Paper  | [Create Research Paper PR](../.github/workflows/research-paper-pr.yml) | Adds the DOI to `researchPapersInput.ts` and runs `research-papers` |
+
+The research paper workflow needs the `CROSSREF_MAILTO` repository secret.
