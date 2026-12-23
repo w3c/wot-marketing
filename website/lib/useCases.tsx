@@ -204,9 +204,9 @@ export const TESTIMONIALS: Testimonial[] = [
   {
     id: 'voyager-japan',
     group: 'member',
-    name: 'Voyager Japan',
+    name: 'Voyager Japan, Inc.',
     content:
-      '"Voyager Japan, Inc. develops applications that display e-books on web browsers. E-books contain a lot of metadata, and this metadata management is important for e-books. WoT is a standard that uses web technologies to control IoT devices and enable their interoperability based on the metadata contained within IoT devices. E-books and WoT are technologies with a high degree of compatibility. When e-books are connected to the Internet and interconnected with other IoT devices by using WoT, those IoT devices can utilize the various metadata contained within the e-books. We expect that WoT will create new businesses for e-books."',
+      '"Voyager Japan, Inc. has high hopes for the WoT technology. We are developing applications that display e-books in web browsers. We believe that if the WoT continues to improve and becomes interconnected with the metadata contained in digital content, such as e-books, it will lead to significant changes in consumer behavior and create new business opportunities in the e-book market."',
   },
   {
     id: 'fujitsu',
